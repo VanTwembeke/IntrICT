@@ -28,7 +28,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: '/(.*)',
+        // Gift responses use stricter, route-specific headers.
+        source: '/((?!code/).*)',
         headers: securityHeaders,
       },
     ];

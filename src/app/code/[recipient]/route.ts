@@ -6,6 +6,30 @@ export const dynamic = "force-dynamic";
 type Context = { params: Promise<{ recipient: string }> };
 type Gift = { unlock: string; code: string; name: string };
 
+const copyScript = `{
+  const button = document.getElementById("copy-code");
+  const code = document.getElementById("gift-code");
+  const status = document.getElementById("copy-status");
+  if (button && code && status) {
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent.trim());
+        button.textContent = "Gekopieerd!";
+        status.textContent = "Je kunt de code nu plakken op Roblox.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        status.textContent = "Houd de code ingedrukt en kies Kopieer.";
+      }
+    });
+    button.hidden = false;
+  }
+}`;
+const copyHash = createHash("sha256").update(copyScript).digest("base64");
+
 const slugPattern = /^[a-z][a-z0-9-]{0,39}$/;
 const unlockPattern = /^[a-zA-Z0-9-]{12,64}$/;
 
@@ -75,7 +99,8 @@ input,button,.button{font:inherit;border-radius:.32rem;padding:.65rem .83rem;min
 input{width:100%;min-width:0;border:1px solid #805c50;background:#fffcf4;color:#2c1614}
 button,.button{display:inline-grid;place-items:center;border:1px solid #652026;background:var(--seal);color:#fff7e6;text-decoration:none;font-weight:770;cursor:pointer}
 :focus-visible{outline:3px solid #21604f;outline-offset:3px}
-code{display:block;background:#f2dfb7;border:1px dashed #9a5c35;border-radius:.3rem;margin:.85rem 0;padding:.75rem;font-size:1.09rem;overflow-wrap:anywhere;user-select:all}
+.copy-area{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;align-items:stretch;margin:.85rem 0 .4rem}.copy-area [hidden]{display:none}.copy-area button{padding:.49rem .65rem;font-size:.92rem}.copy-status{font-size:.87rem;color:#663a27;margin:.38rem 0}.copy-status:empty{display:none}
+code{display:block;background:#f2dfb7;border:1px dashed #9a5c35;border-radius:.3rem;margin:0;padding:.75rem;font-size:1.09rem;overflow-wrap:anywhere;user-select:all}
 .error{color:#84212a;font-weight:720}
 @media(max-width:680px){.frame{grid-template-columns:minmax(0,1fr)}figure{border-right:0;border-bottom:1px solid #aa7a4670;padding:.64rem;gap:.35rem}.picture img{aspect-ratio:2.25;object-position:center 41%}.letter{padding:1.05rem 1rem 1.22rem}h1{font-size:clamp(1.95rem,9vw,2.8rem);margin:.42rem 0 .76rem}}
 </style></head>
@@ -91,7 +116,7 @@ code{display:block;background:#f2dfb7;border:1px dashed #9a5c35;border-radius:.3
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
-      "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+      "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-" + copyHash + "'",
     },
   });
 }
@@ -140,7 +165,9 @@ export async function POST(request: Request, { params }: Context) {
   if (fields.getAll("unlock").length !== 1 || !unlockPattern.test(unlock) || !sameSecret(unlock, gift.unlock)) return denied();
 
   return letter(recipient, gift.name, `<p><strong>Verrassing! €10 Roblox-tegoed voor jou.</strong></p>
-<code>${escapeHtml(gift.code)}</code>
+<div class="copy-area"><code id="gift-code">${escapeHtml(gift.code)}</code><button type="button" id="copy-code" hidden>Kopieer code</button></div>
+<p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+<script>${copyScript}</script>
 <p>Wissel je code samen met papa in op het juiste Roblox-account.</p>
 <a class="button" rel="noreferrer" href="https://www.roblox.com/redeem">Naar Roblox</a>`);
 }

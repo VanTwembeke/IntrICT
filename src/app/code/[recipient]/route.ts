@@ -30,6 +30,17 @@ const copyScript = `{
 }`;
 const copyHash = createHash("sha256").update(copyScript).digest("base64");
 
+const surpriseScript = `{
+  const dialog = document.getElementById("piet-surprise");
+  if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+}`;
+const surpriseHash = createHash("sha256").update(surpriseScript).digest("base64");
+const surpriseMarkup = `<dialog id="piet-surprise" class="surprise" aria-labelledby="piet-title">
+<h2 id="piet-title">Oei… wie heeft dat gedaan?</h2>
+<img src="https://i.imgur.com/m839b9U_d.webp?maxwidth=760&amp;fidelity=grand" width="760" height="1013" referrerpolicy="no-referrer" alt="Piet staat trots met gekruiste armen naast de kerstboom, die scheef tegen het raam leunt.">
+<form method="dialog"><button autofocus>Ga verder naar mijn pakje</button></form>
+</dialog><script>${surpriseScript}</script>`;
+
 const slugPattern = /^[a-z][a-z0-9-]{0,39}$/;
 const unlockPattern = /^[a-zA-Z0-9-]{12,64}$/;
 
@@ -67,7 +78,7 @@ function stationery(recipient = "") {
   };
 }
 
-function page(body: string, status = 200, theme = "midnight") {
+function page(body: string, status = 200, theme = "midnight", surprise = false) {
   return new Response(`<!doctype html>
 <html lang="nl-BE"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Geheime post van de Sint</title>
@@ -102,12 +113,18 @@ button,.button{display:inline-grid;place-items:center;border:1px solid #652026;b
 .copy-area{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;align-items:stretch;margin:.85rem 0 .4rem}.copy-area [hidden]{display:none}.copy-area button{padding:.49rem .65rem;font-size:.92rem}.copy-status{font-size:.87rem;color:#663a27;margin:.38rem 0}.copy-status:empty{display:none}
 code{display:block;background:#f2dfb7;border:1px dashed #9a5c35;border-radius:.3rem;margin:0;padding:.75rem;font-size:1.09rem;overflow-wrap:anywhere;user-select:all}
 .error{color:#84212a;font-weight:720}
+.surprise{width:min(94vw,30rem);max-height:calc(100vh - 1rem);max-height:calc(100dvh - 1rem);overflow:auto;padding:clamp(.65rem,2.4vw,1.15rem);border:1px solid #aa7a46;border-radius:.65rem;background:#fff2d6;color:var(--ink);text-align:center;box-shadow:0 12px 45px #11070a99}
+.surprise::backdrop{background:#15101bd9}
+.surprise h2{margin:0 0 .45rem;font:700 clamp(1.3rem,5vw,1.8rem)/1.14 Georgia,serif;color:#682a28}
+.surprise img{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100vh - 9rem);max-height:calc(100dvh - 9rem);margin:auto;object-fit:contain;border-radius:.25rem}
+.surprise form{margin:.5rem 0 0}
+html:has(.surprise[open]){overflow:hidden}
 @media(max-width:680px){.frame{grid-template-columns:minmax(0,1fr)}figure{border-right:0;border-bottom:1px solid #aa7a4670;padding:.64rem;gap:.35rem}.picture img{aspect-ratio:2.25;object-position:center 41%}.letter{padding:1.05rem 1rem 1.22rem}h1{font-size:clamp(1.95rem,9vw,2.8rem);margin:.42rem 0 .76rem}}
 </style></head>
 <body class="${theme}"><main class="sheet"><div class="frame"><figure>
 <div class="picture"><img src="/gift/sint-print.webp" width="720" height="677" alt="Oude prent van Sinterklaas te paard"></div>
 <figcaption><a href="https://commons.wikimedia.org/wiki/File:Sint_Nicolaas_te_paard_gezeten,_Laat_alle_goede_kindren_weten,_RP-P-OB-203.246.jpg" rel="noreferrer">Prent: Rijksmuseum, 19e eeuw</a></figcaption>
-</figure><article class="letter">${body}</article></div></main></body></html>`, {
+</figure><article class="letter">${body}</article></div></main>${surprise ? surpriseMarkup : ""}</body></html>`, {
     status,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
@@ -116,29 +133,29 @@ code{display:block;background:#f2dfb7;border:1px dashed #9a5c35;border-radius:.3
       "Referrer-Policy": "no-referrer",
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
-      "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-" + copyHash + "'",
+      "Content-Security-Policy": "default-src 'none'; img-src 'self'" + (surprise ? " https://i.imgur.com/m839b9U_d.webp" : "") + "; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; script-src 'sha256-" + copyHash + "'" + (surprise ? " 'sha256-" + surpriseHash + "'" : ""),
     },
   });
 }
 
-function letter(recipient: string, name: string, contents: string, status = 200) {
+function letter(recipient: string, name: string, contents: string, status = 200, surprise = false) {
   const { theme, heading, story } = stationery(recipient);
   return page(`<span class="seal" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28 20 9c3-5-3-8-6-4-1 2 0 4 2 4"/><path d="m9 8 1.5 2.5L13 12l-2.5 1.5L9 16l-1.5-2.5L5 12l2.5-1.5ZM24 16v5m-2.5-2.5h5"/></svg></span>
 <p class="eyebrow">Geheime post uit Spanje</p><h1>${heading}</h1>
 <p class="greeting">Lieve ${escapeHtml(name)},</p>
 <p class="story">${story}</p>
 <p class="sign">Een dikke groet,<br>Sinterklaas</p>
-<div class="form-area">${contents}</div>`, status, theme);
+<div class="form-area">${contents}</div>`, status, theme, surprise);
 }
 
-function locked(recipient: string, name: string, failed = false) {
+function locked(recipient: string, name: string, failed = false, surprise = false) {
   return letter(recipient, name, `<p>Vraag papa om de geheime sleutel. Dan kunnen jullie het pakje samen openmaken.</p>
 ${failed ? '<p class="error" role="alert">Die sleutel past niet. Probeer het nog eens samen.</p>' : ''}
 <form method="post" action="/code/${recipient}">
 <label for="unlock">Geheime sleutel</label>
 <input id="unlock" name="unlock" type="password" maxlength="64" autocomplete="off" required>
 <button type="submit">Maak mijn pakje open</button>
-</form>`, failed ? 403 : 200);
+</form>`, failed ? 403 : 200, surprise);
 }
 
 const unavailable = () => page('<p class="eyebrow">Geheime post uit Spanje</p><h1>Nog even geduld</h1><p>Dit pakje staat nog niet klaar. Vraag het even aan papa.</p>', 404);
@@ -147,7 +164,7 @@ export async function GET(_request: Request, { params }: Context) {
   const { recipient } = await params;
   if (!slugPattern.test(recipient)) return unavailable();
   const gift = findGift(recipient);
-  return gift ? locked(recipient, gift.name) : unavailable();
+  return gift ? locked(recipient, gift.name, false, recipient === "astrid" || recipient === "gabriel") : unavailable();
 }
 
 export async function POST(request: Request, { params }: Context) {

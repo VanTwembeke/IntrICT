@@ -5,58 +5,22 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import type { WorkingHour, AppointmentType } from '@/lib/types';
 
+import { brusselsToday, getBookingSlots } from '@/lib/booking-time';
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const MONTH_NAMES = [
-  'Januari','Februari','Maart','April','Mei','Juni',
-  'Juli','Augustus','September','Oktober','November','December',
-];
-const DAY_LABELS = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
-
 function getMonthGrid(year: number, month: number): (Date | null)[] {
-  const first  = new Date(year, month, 1);
-  const last   = new Date(year, month + 1, 0);
-  const offset = (first.getDay() + 6) % 7;
+  const first  = new Date(Date.UTC(year, month, 1));
+  const last   = new Date(Date.UTC(year, month + 1, 0));
+  const offset = (first.getUTCDay() + 6) % 7;
   const cells: (Date | null)[] = Array(offset).fill(null);
-  for (let d = 1; d <= last.getDate(); d++) cells.push(new Date(year, month, d));
+  for (let d = 1; d <= last.getUTCDate(); d++) cells.push(new Date(Date.UTC(year, month, d)));
   while (cells.length % 7 !== 0) cells.push(null);
   return cells;
 }
 
-function isPast(date: Date): boolean {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return date < today;
-}
-
 function isSameDay(a: Date, b: Date): boolean {
-  return a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-}
-
-function isAvailableDay(date: Date, wh: WorkingHour[]): boolean {
-  return !!wh.find((w) => w.day_of_week === date.getDay())?.is_active;
-}
-
-function getTimeSlots(date: Date, wh: WorkingHour): string[] {
-  const [sh, sm] = wh.start_time.split(':').map(Number);
-  const [eh, em] = wh.end_time.split(':').map(Number);
-  const bs = wh.break_start ? wh.break_start.split(':').map(Number) : null;
-  const be = wh.break_end   ? wh.break_end.split(':').map(Number)   : null;
-  const now = new Date();
-  const todayMin = isSameDay(date, now) ? now.getHours() * 60 + now.getMinutes() + 60 : 0;
-
-  const slots: string[] = [];
-  let cur = sh * 60 + sm;
-  const end = eh * 60 + em - 30;
-  while (cur <= end) {
-    const inBreak = bs && be && cur >= bs[0] * 60 + bs[1] && cur < be[0] * 60 + be[1];
-    if (!inBreak && cur >= todayMin) {
-      slots.push(`${Math.floor(cur / 60).toString().padStart(2, '0')}:${(cur % 60).toString().padStart(2, '0')}`);
-    }
-    cur += 30;
-  }
-  return slots;
+  return a.getTime() === b.getTime();
 }
 
 // ─── Export ───────────────────────────────────────────────────────────────────
@@ -69,10 +33,15 @@ export interface AppointmentSelection {
 
 interface Props {
   onChange: (selection: AppointmentSelection | null) => void;
+  language: string;
 }
 
-export default function InlineAppointmentPicker({ onChange }: Props) {
-  const today = new Date();
+export default function InlineAppointmentPicker({ onChange, language }: Props) {
+  const now = new Date();
+  const today = brusselsToday(now);
+  const english = language === 'en';
+  const locale = english ? 'en-GB' : 'nl-BE';
+  const DAY_LABELS = english ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
 
   const [monthOffset, setMonthOffset]   = useState(0);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -108,13 +77,15 @@ export default function InlineAppointmentPicker({ onChange }: Props) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDate, selectedTime, selectedType]);
 
-  const viewYearAdj  = today.getFullYear() + Math.floor((today.getMonth() + monthOffset) / 12);
-  const viewMonth    = (today.getMonth() + monthOffset + 120) % 12;
+  const viewYearAdj  = today.getUTCFullYear() + Math.floor((today.getUTCMonth() + monthOffset) / 12);
+  const viewMonth    = (today.getUTCMonth() + monthOffset + 120) % 12;
   const grid         = getMonthGrid(viewYearAdj, viewMonth);
-  const whForDay     = (d: Date) => workingHours.find((w) => w.day_of_week === d.getDay());
-  const timeSlots    = selectedDate && whForDay(selectedDate)
-    ? getTimeSlots(selectedDate, whForDay(selectedDate)!)
-    : [];
+  const whForDay     = (d: Date) => workingHours.find((w) => w.day_of_week === d.getUTCDay());
+  const slotsForDay = (day: Date) => {
+    const hours = whForDay(day);
+    return hours && selectedType ? getBookingSlots(day, hours, selectedType.duration_minutes, now) : [];
+  };
+  const timeSlots = selectedDate ? slotsForDay(selectedDate) : [];
 
   if (loading) {
     return (
@@ -124,16 +95,17 @@ export default function InlineAppointmentPicker({ onChange }: Props) {
     );
   }
 
-  if (apptTypes.length === 0) {
+  if (apptTypes.length === 0 || !workingHours.some(hours => hours.is_active)) {
     return (
       <p className="text-sm text-slate-400 text-center py-4">
-        Geen beschikbare sessies. Stuur ons direct een bericht.
+        {english ? 'No appointment types available. Send us a message instead.' : 'Geen beschikbare sessies. Stuur ons direct een bericht.'}
       </p>
     );
   }
 
   return (
     <div className="space-y-4">
+      <p className="text-sm text-slate-600">{english ? 'All times are Belgian local time (Europe/Brussels).' : 'Alle tijdstippen zijn in Belgische tijd (Europe/Brussels).'} </p>
       {/* Type selector — only shown when multiple types */}
       {apptTypes.length > 1 && (
         <div className="flex flex-wrap gap-2">
@@ -165,7 +137,7 @@ export default function InlineAppointmentPicker({ onChange }: Props) {
           <span className="font-semibold text-slate-700">{selectedType.name}</span>
           <span>— {selectedType.duration_minutes} min</span>
           {selectedType.max_per_user === 1 && (
-            <span className="px-1.5 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded-lg">Gratis</span>
+            <span className="px-1.5 py-0.5 bg-green-100 text-green-700 text-xs font-semibold rounded-lg">{english ? 'Free' : 'Gratis'}</span>
           )}
         </div>
       )}
@@ -177,17 +149,19 @@ export default function InlineAppointmentPicker({ onChange }: Props) {
           <button
             type="button"
             onClick={() => { if (monthOffset > 0) { setMonthOffset((o) => o - 1); setSelectedDate(null); setSelectedTime(null); } }}
+            aria-label={english ? 'Previous month' : 'Vorige maand'}
             disabled={monthOffset === 0}
             className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
             <ChevronLeft size={14} />
           </button>
           <span className="text-sm font-bold text-slate-800">
-            {MONTH_NAMES[viewMonth]} {viewYearAdj}
+            {new Date(Date.UTC(viewYearAdj, viewMonth, 1)).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })}
           </span>
           <button
             type="button"
             onClick={() => { if (monthOffset < 3) { setMonthOffset((o) => o + 1); setSelectedDate(null); setSelectedTime(null); } }}
+            aria-label={english ? 'Next month' : 'Volgende maand'}
             disabled={monthOffset >= 3}
             className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-white disabled:opacity-30 disabled:cursor-not-allowed transition-all"
           >
@@ -206,8 +180,8 @@ export default function InlineAppointmentPicker({ onChange }: Props) {
         <div className="grid grid-cols-7 gap-0.5">
           {grid.map((date, i) => {
             if (!date) return <div key={i} />;
-            const past       = isPast(date);
-            const available  = isAvailableDay(date, workingHours);
+            const past       = date < today;
+            const available  = !past && slotsForDay(date).length > 0;
             const isSelected = selectedDate ? isSameDay(date, selectedDate) : false;
             const isToday    = isSameDay(date, today);
             return (
@@ -216,6 +190,8 @@ export default function InlineAppointmentPicker({ onChange }: Props) {
                 type="button"
                 onClick={() => { if (!past && available) { setSelectedDate(date); setSelectedTime(null); } }}
                 disabled={past || !available}
+                aria-pressed={isSelected}
+                aria-label={date.toLocaleDateString(locale, { timeZone: 'UTC', dateStyle: 'full' })}
                 className={`
                   aspect-square flex items-center justify-center rounded-lg text-xs font-semibold transition-all
                   ${isSelected ? 'bg-blue-600 text-white shadow-sm' : ''}
@@ -224,7 +200,7 @@ export default function InlineAppointmentPicker({ onChange }: Props) {
                   ${past || !available ? 'text-slate-300 cursor-not-allowed' : ''}
                 `}
               >
-                {date.getDate()}
+                {date.getUTCDate()}
               </button>
             );
           })}
@@ -241,16 +217,17 @@ export default function InlineAppointmentPicker({ onChange }: Props) {
             className="overflow-hidden"
           >
             <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
-              {selectedDate.toLocaleDateString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })}
+              {selectedDate.toLocaleDateString(locale, { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })}
             </p>
             {timeSlots.length === 0 ? (
-              <p className="text-sm text-slate-400 py-2">Geen beschikbare tijdstippen op deze dag.</p>
+              <p className="text-sm text-slate-400 py-2">{english ? 'No times available on this day.' : 'Geen beschikbare tijdstippen op deze dag.'}</p>
             ) : (
               <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
                 {timeSlots.map((slot) => (
                   <button
                     key={slot}
                     type="button"
+                    aria-pressed={selectedTime === slot}
                     onClick={() => setSelectedTime(slot)}
                     className={`py-2 rounded-xl text-xs font-semibold border-2 transition-all ${
                       selectedTime === slot
@@ -278,7 +255,7 @@ export default function InlineAppointmentPicker({ onChange }: Props) {
           >
             <span className="text-blue-500">✓</span>
             <span className="font-semibold text-blue-800 capitalize">
-              {selectedDate.toLocaleDateString('nl-BE', { weekday: 'short', day: 'numeric', month: 'short' })} om {selectedTime}
+              {selectedDate.toLocaleDateString(locale, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })} {english ? 'at' : 'om'} {selectedTime}
             </span>
             <span className="text-blue-500 text-xs ml-auto">{selectedType?.duration_minutes} min</span>
           </motion.div>

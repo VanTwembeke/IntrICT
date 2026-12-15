@@ -68,7 +68,7 @@ const faqJsonLd = {
       name: 'Wat kost het laten maken van een website?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'Elke opdracht is uniek, dus ik werk altijd op maat en op offerte-basis. Voor terugkerende ondersteuning bied ik maandelijkse retainer-pakketten aan vanaf €99/maand. Na een gratis kennismakingsgesprek ontvang je een gedetailleerde offerte zonder verborgen kosten.',
+        text: "Een project op maat krijgt een offerte. De prijs hangt af van de gewenste functies, inhoud en ondersteuning. Bekijk op de homepage welke prijsformules bij je project passen.",
       },
     },
     {
@@ -106,12 +106,13 @@ const faqJsonLd = {
   ],
 };
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
+  const { mode } = await searchParams;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactPageJsonLd).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }} />
-      <ContactClient />
+      <ContactClient initialBooking={mode === 'appointment'} />
     </>
   );
 }

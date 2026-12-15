@@ -343,16 +343,7 @@ export default function HomeEffects() {
     const intel = {
       packages() {
         console.log('%c╔═ CLASSIFIED: INTRICT SERVICES ══════════════════╗', mono('#ef4444','font-weight:bold;'));
-        console.table([
-          {package:'Basic',               price:'€99/mo',  type:'Recurring',  note:''},
-          {package:'Standard ★',          price:'€199/mo', type:'Recurring',  note:'most popular'},
-          {package:'Premium',             price:'€399/mo', type:'Recurring',  note:''},
-          {package:'Website Launch',      price:'€749',    type:'One-time',   note:''},
-          {package:'Strategic ICT Advice',price:'€195',    type:'One-time',   note:''},
-          {package:'AI Info Session',     price:'€295',    type:'One-time',   note:''},
-          {package:'ICT Workshop',        price:'€395',    type:'One-time',   note:''},
-        ]);
-        console.log('%c  → __intrict.contact() to discuss', mono('#6366f1','font-style:italic;'));
+        console.log('%c  → /#pricing for current options and quotes', mono('#6366f1','font-style:italic;'));
       },
       timeline() {
         console.log('%c◈ TIMELINE', mono('#6366f1','font-weight:bold;font-size:13px;'));

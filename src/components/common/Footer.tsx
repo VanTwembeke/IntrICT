@@ -30,13 +30,13 @@ export default function Footer() {
   const [randomPosts, setRandomPosts] = useState<ReturnType<typeof pickRandom3>>([]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setRandomPosts(pickRandom3()); }, []);
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const footerLinks = {
     navigation: [
       { name: 'Home', href: '/' },
       { name: t.nav.portfolio, href: '/portfolio' },
-      { name: t.nav.blog, href: '/blog' },
+      { name: t.nav.blog, href: lang === 'en' ? '/en/blog' : '/blog' },
       { name: t.nav.oplossingen, href: '/oplossingen' },
     ],
     info: [

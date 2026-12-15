@@ -118,21 +118,28 @@ const en: Translations = {
 
   pricing: {
     badge:           'Transparent pricing',
-    heading:         'Fair prices for every business owner',
-    subtitle:        'No hidden costs, no small print. Professional digital support at a price that suits your business.',
+    heading: "Find the right option for your project",
+    subtitle: "From one-off projects to ongoing support. Compare the options and see what affects your budget.",
     tabMonthly:      'Monthly support',
     tabOneTime:      'One-time services',
     perMonth:        '/ month',
     oneTime:         'one-time',
-    popular:         'Most popular',
+    popular: "Recommended",
     cta:             'Request',
     contactHeading:  'Specific needs or a custom project?',
     contactSubtitle: 'No package fits perfectly? We put together a proposal fully tailored to your situation and budget.',
     contactCta:      'Get in touch',
     vatNote:         'All prices are excluding VAT. Custom projects on quote basis.',
-    monthlySubtitle: 'Fixed monthly hours for a predictable cost — more efficient than an in-house IT employee, more flexible than a large agency.',
-    oneTimeSubtitle: 'Targeted services without long-term commitment — ideal for specific needs or to get to know our approach.',
-    trust: ['No hidden costs', 'Belgian company', 'Personal approach', 'Flexible & fast'],
+    monthlySubtitle: "Choose monthly support for ongoing work on your website or digital processes.",
+    oneTimeSubtitle: "Choose a one-off service if you have a clearly defined project.",
+    guideIntro: "A new website, focused advice or regular support? Here’s what shapes your quote.",
+    costDrivers: "What affects the price",
+    guideCta: "Discuss your budget",
+    guide: [
+      { title: "Website or online store", model: "Custom project price", description: "For a new site or a focused redesign of your existing website.", drivers: "Number of pages, content, languages and integrations." },
+      { title: "AI and digital advice", model: "One-off quote", description: "For a workshop, strategic advice or a specific automation problem.", drivers: "Depth of the analysis, group size and the work you need delivered." },
+      { title: "Maintenance and growth", model: "Monthly quote", description: "For regular help with updates, improvements or online visibility.", drivers: "Level of support and which tasks are included each month." },
+    ],
   },
 
   contactSection: {
@@ -293,7 +300,7 @@ const en: Translations = {
       },
       {
         vraag:    'What does it cost to have a website built?',
-        antwoord: 'Every project is unique, so I always work on a custom, quote-based approach. For ongoing support I offer monthly retainer packages starting from €99/month. After an introductory call you will receive a detailed quote with no hidden costs.',
+        antwoord: "Custom projects are quoted individually. Pricing depends on the features, content and support you need. See the options on the homepage to find a fit for your project.",
       },
       {
         vraag:    'Do you offer maintenance and support after delivery?',

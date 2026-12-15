@@ -8,8 +8,10 @@ import LatestNews from '../src/components/home/LatestNews';
 import BlogPostNotification from '../src/components/home/BlogPostNotification';
 import ArticlePage, { generateMetadata } from '../src/app/blog/[slug]/page';
 import sitemap from '../src/app/sitemap';
+import { archiveMetadata } from '../src/app/blog/BlogArchivePage';
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/supabase/server', () => ({ createClient: async () => { throw new Error('No database in editorial tests'); } }));
+vi.mock('../src/app/blog/BlogLanguage', () => ({ default: ({ children }) => children }));
 vi.mock('../src/app/blog/[slug]/BlogPostClient', () => ({ default: () => null }));
 const savedNl = [...blogPostsNl];
 const savedEn = [...blogPostsEn];
@@ -96,7 +98,6 @@ test('redistributed schema preserves factual publication without a migration not
 for (const locale of ['nl', 'en']) test(`${locale}: standard publication metadata uses factual dates for every article, including unmigrated posts`, async () => {
   const posts = locale === 'en' ? savedEn : savedNl;
   expect(posts.some(post => post.originalPublishedAt !== undefined)).toBe(true);
-  expect(posts.some(post => post.originalPublishedAt === undefined)).toBe(true);
   for (const post of posts) {
     const params = Promise.resolve({ slug: post.slug });
     const metadata = await generateMetadata({ params });
@@ -131,4 +132,34 @@ test('local editorial artwork has an absolute public URL in article structured d
 test('unchanged and earlier-update metadata never imply a newer activity date', () => {
   expect(getBlogActivityDate(other)).toBe('2026-03-27');
   expect(getBlogActivityDate({ publishedAt: '2026-10-10', updatedAt: '2026-03-27' })).toBe('2026-10-10');
+});
+
+test('both language archives are canonical, reciprocal and in the sitemap', () => {
+  const expected = { 'nl-BE': '/blog', en: '/en/blog', 'x-default': '/blog' };
+  const full = Object.fromEntries(Object.entries(expected).map(([lang, path]) => [lang, 'https://www.intrict.com' + path]));
+  for (const [locale, path] of [['nl', '/blog'], ['en', '/en/blog']]) {
+    expect(archiveMetadata(locale).alternates).toEqual({ canonical: path, languages: expected });
+    expect(sitemap().find(entry => entry.url.endsWith(path)).alternates.languages).toEqual(full);
+  }
+});
+
+test('article canonical and language links agree with the sitemap for every article', async () => {
+  const entries = sitemap();
+  for (const post of [...savedNl, ...savedEn]) {
+    const url = 'https://www.intrict.com/blog/' + post.slug;
+    const metadata = await generateMetadata({ params: Promise.resolve({ slug: post.slug }) });
+    expect(metadata.alternates.canonical).toBe(url);
+    expect(metadata.alternates.languages).toEqual(entries.find(e => e.url === url).alternates?.languages);
+  }
+});
+
+test('a newly published post without a historical date uses its own publication date', async () => {
+  useFixtures();
+  const post = { ...newer, slug: 'new-publication-without-history', originalPublishedAt: undefined };
+  blogPostsNl.push(post);
+  const params = Promise.resolve({ slug: post.slug });
+  expect((await generateMetadata({ params })).openGraph.publishedTime).toBe(post.publishedAt);
+  const html = renderToStaticMarkup(await ArticlePage({ params }));
+  const scripts = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('script[type="application/ld+json"]')].map(node => JSON.parse(node.textContent));
+  expect(scripts.find(s => s['@type'] === 'BlogPosting').datePublished).toBe(post.publishedAt);
 });

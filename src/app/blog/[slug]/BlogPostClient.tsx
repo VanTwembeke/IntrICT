@@ -242,7 +242,6 @@ interface BlogPostClientProps {
 }
 
 export default function BlogPostClient({ initialPost, initialRelatedPosts }: BlogPostClientProps) {
-  const router = useRouter();
   const { t, lang } = useLanguage();
   const p = t.blog.post;
 
@@ -253,19 +252,11 @@ export default function BlogPostClient({ initialPost, initialRelatedPosts }: Blo
   // Smooth scroll — isolated with cleanup to prevent memory leaks
   useEffect(() => {
     const lenis = new Lenis();
-    const raf = (time: number) => { lenis.raf(time); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-    return () => lenis.destroy();
+    let frame: number;
+    const raf = (time: number) => { lenis.raf(time); frame = requestAnimationFrame(raf); };
+    frame = requestAnimationFrame(raf);
+    return () => { cancelAnimationFrame(frame); lenis.destroy(); };
   }, []);
-
-  // Auto-navigate to translated post when language is switched
-  useEffect(() => {
-    if (!blogPost) return;
-    const postLang = blogPost.lang ?? 'nl';
-    if (postLang !== lang && blogPost.translationSlug) {
-      router.push(`/blog/${blogPost.translationSlug}`);
-    }
-  }, [lang, blogPost, router]);
 
   const formattedContent = useMemo(() => {
     if (!blogPost) return null;
@@ -438,7 +429,7 @@ export default function BlogPostClient({ initialPost, initialRelatedPosts }: Blo
     <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
       <Header />
 
-      <main>
+      <main lang={lang === 'en' ? 'en' : 'nl-BE'}>
         {/* Hero Section */}
         <section className="relative pt-20 pb-12 overflow-hidden">
           <div className="absolute inset-0 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900"></div>
@@ -448,14 +439,14 @@ export default function BlogPostClient({ initialPost, initialRelatedPosts }: Blo
 
           <div className="relative z-10 px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
             <motion.div
-              initial={{ opacity: 0, y: 50 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
               className="text-center"
             >
               <div className="mb-6">
                 <Link
-                  href="/blog"
+                  href={lang === 'en' ? '/en/blog' : '/blog'}
                   className="inline-flex items-center text-blue-400 transition-colors duration-300 hover:text-blue-300"
                 >
                   <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -465,6 +456,14 @@ export default function BlogPostClient({ initialPost, initialRelatedPosts }: Blo
                 </Link>
               </div>
 
+              {blogPost.translationSlug && (
+                <div className="mb-5">
+                  <Link href={`/blog/${blogPost.translationSlug}`} hrefLang={lang === 'en' ? 'nl-BE' : 'en'} lang={lang === 'en' ? 'nl-BE' : 'en'}
+                    className="rounded-sm font-semibold text-blue-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4">
+                    {lang === 'en' ? 'Lees in het Nederlands' : 'Read in English'}
+                  </Link>
+                </div>
+              )}
               <div className="mb-6">
                 <span className="px-4 py-2 text-sm font-medium text-white bg-blue-700 rounded-full">
                   {blogPost.category}
@@ -519,7 +518,7 @@ export default function BlogPostClient({ initialPost, initialRelatedPosts }: Blo
         <section className="py-6">
           <div className="max-w-5xl px-4 mx-auto sm:px-6 lg:px-8">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={false}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8 }}
               className="relative h-64 overflow-hidden shadow-2xl md:h-96 rounded-2xl"
@@ -540,7 +539,7 @@ export default function BlogPostClient({ initialPost, initialRelatedPosts }: Blo
         <section className="py-12">
           <div className="max-w-5xl px-4 mx-auto sm:px-6 lg:px-8">
             <motion.div
-              initial={{ opacity: 0, y: 50 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
               className="p-6 bg-white shadow-lg rounded-2xl md:p-8"
@@ -609,7 +608,7 @@ export default function BlogPostClient({ initialPost, initialRelatedPosts }: Blo
           <section className="py-20 bg-white">
             <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
               <motion.div
-                initial={{ opacity: 0, y: 50 }}
+                initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8 }}
                 viewport={{ once: true }}
@@ -630,7 +629,7 @@ export default function BlogPostClient({ initialPost, initialRelatedPosts }: Blo
                 {relatedPosts.map((post, index) => (
                   <motion.article
                     key={post.id}
-                    initial={{ opacity: 0, y: 50 }}
+                    initial={false}
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, delay: index * 0.1 }}
                     viewport={{ once: true }}
@@ -681,7 +680,7 @@ export default function BlogPostClient({ initialPost, initialRelatedPosts }: Blo
         <section className="py-20 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900">
           <div className="px-4 mx-auto text-center max-w-7xl sm:px-6 lg:px-8">
             <motion.div
-              initial={{ opacity: 0, y: 50 }}
+              initial={false}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
               viewport={{ once: true }}

@@ -751,7 +751,7 @@ export default function Header() {
       ],
     },
     { label: t.nav.portfolio, href: '/portfolio' },
-    { label: t.nav.blog,      href: '/blog' },
+    { label: t.nav.blog,      href: lang === 'en' ? '/en/blog' : '/blog' },
     {
       label: t.nav.over,
       items: [
@@ -763,7 +763,7 @@ export default function Header() {
   ];
 
   const avatarLabel = userName?.[0]?.toUpperCase() ?? user?.email?.[0]?.toUpperCase() ?? '?';
-  const hasLightBackground = isScrolled || pathname === '/blog';
+  const hasLightBackground = isScrolled || (pathname === '/blog' || pathname === '/en/blog');
   const navText = hasLightBackground ? 'text-slate-600 hover:text-slate-900' : 'text-slate-200 hover:text-white';
   const totalNotifs = unreadCount + (visibleRequests.length > 0 ? 1 : 0);
 

@@ -49,6 +49,10 @@ function Archive({ lang }: { lang: string }) {
       <p className="mb-3 text-xs font-bold uppercase tracking-widest text-blue-700">{t.blog.label}</p>
       <h1 className="mb-4 text-3xl font-bold leading-tight text-slate-900 sm:text-4xl">{en ? 'Ideas for your next digital step' : 'Ideeën voor je volgende digitale stap'}</h1>
       <p className="text-base leading-relaxed text-slate-600">{t.blog.subtitle}</p>
+      <Link href={en ? '/blog' : '/en/blog'} hrefLang={en ? 'nl-BE' : 'en'} lang={en ? 'nl-BE' : 'en'}
+        className={`mt-4 inline-block font-semibold text-blue-700 underline underline-offset-4 ${focus}`}>
+        {en ? 'Nederlandstalige artikelen' : 'Articles in English'}
+      </Link>
     </header>
     <section aria-label={en ? 'Find articles' : 'Vind artikelen'} className="mb-8 border-t border-slate-200 pt-6">
       <label htmlFor="article-search" className="mb-2 block text-sm font-semibold text-slate-800">{en ? 'Search articles' : 'Zoek artikelen'}</label>
@@ -80,5 +84,5 @@ function Archive({ lang }: { lang: string }) {
 }
 export default function BlogClient() {
   const { lang } = useLanguage();
-  return <div className="min-h-screen bg-white"><Header /><main><Archive key={lang} lang={lang} /></main><Footer /><BackToTop /></div>;
+  return <div className="min-h-screen bg-white"><Header /><main lang={lang === 'en' ? 'en' : 'nl-BE'}><Archive key={lang} lang={lang} /></main><Footer /><BackToTop /></div>;
 }

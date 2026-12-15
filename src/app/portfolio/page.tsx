@@ -4,9 +4,9 @@ import PortfolioClient from './PortfolioClient';
 const SITE_URL = 'https://www.intrict.com';
 
 export const metadata: Metadata = {
-  title: 'Portfolio — Gerealiseerde Projecten',
+  title: 'Portfolio — De IntrICT-case',
   description:
-    'Bekijk de gerealiseerde projecten van IntrICT: van volledige Next.js-platformen met klantendashboard en facturatie tot maatwerk webapplicaties voor Belgische bedrijven.',
+    'Bekijk hoe IntrICT zijn eigen tweetalige website combineert met online afspraken en een klantendashboard voor berichten en facturen.',
   keywords: [
     'portfolio web developer België',
     'Next.js projecten',
@@ -23,14 +23,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: `${SITE_URL}/portfolio`,
-    title: 'Portfolio — Gerealiseerde Projecten | IntrICT',
-    description: 'Van Next.js-platformen tot maatwerk webapplicaties — bekijk wat IntrICT heeft gebouwd voor Belgische bedrijven.',
+    title: 'Portfolio — De IntrICT-case | IntrICT',
+    description: 'Onze eigen website als praktijkvoorbeeld: tweetalige inhoud, online afspraken en een klantendashboard.',
     images: [{ url: `${SITE_URL}/og-image.jpg`, width: 1200, height: 630, alt: 'IntrICT Portfolio' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Portfolio — Gerealiseerde Projecten | IntrICT',
-    description: 'Van Next.js-platformen tot maatwerk webapplicaties — bekijk het portfolio van IntrICT.',
+    title: 'Portfolio — De IntrICT-case | IntrICT',
+    description: 'Ontdek hoe de eigen website van IntrICT publieke informatie en private opvolging samenbrengt.',
     images: [`${SITE_URL}/og-image.jpg`],
   },
 };
@@ -41,7 +41,7 @@ const portfolioJsonLd = {
   '@id': `${SITE_URL}/portfolio`,
   url: `${SITE_URL}/portfolio`,
   name: 'IntrICT Portfolio',
-  description: 'Overzicht van gerealiseerde webontwikkelingsprojecten door IntrICT',
+  description: 'Praktijkvoorbeeld van het eigen IntrICT-platform',
   creator: { '@id': `${SITE_URL}/#organization` },
   breadcrumb: {
     '@type': 'BreadcrumbList',

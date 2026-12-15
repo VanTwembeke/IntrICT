@@ -12,14 +12,16 @@ import { CalendarDays, CheckCircle, AlertCircle } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { CONTACT_LIMITS as limits, CONTACT_PHONE } from '@/lib/contact-form';
 
+import { brusselsSlotToInstant } from '@/lib/booking-time';
+
 const initialState: ContactFormState = { success: false };
 
-export default function Contact() {
+export default function Contact({ initialBooking = false }: { initialBooking?: boolean }) {
   const { t, lang } = useLanguage();
   const [state, formAction, pending] = useActionState(sendContactForm, initialState);
   const [openFaq, setOpenFaq]        = useState<number | null>(null);
   const [availability, setAvailability] = useState('Ma – Vr, 9:00 – 18:00');
-  const APPOINTMENT_SUBJECT = t.contactPage.onderwerpOpties[0];
+  const [isApptMode, setIsApptMode] = useState(initialBooking);
 
   // Form state
   const [onderwerp, setOnderwerp]             = useState('');
@@ -32,7 +34,7 @@ export default function Contact() {
   const [nameVal, setNameVal]   = useState('');
   const [emailVal, setEmailVal] = useState('');
 
-  const isApptMode = onderwerp === APPOINTMENT_SUBJECT;
+
 
   useEffect(() => {
     fetch('/api/working-hours')
@@ -74,9 +76,12 @@ export default function Contact() {
     setApptSubmitting(true);
     setApptError(null);
 
-    const [h, m] = apptSelection.time.split(':').map(Number);
-    const starts = new Date(apptSelection.date);
-    starts.setHours(h, m, 0, 0);
+    const starts = brusselsSlotToInstant(apptSelection.date, apptSelection.time);
+    if (!starts) {
+      setApptError(lang === 'en' ? 'Please choose another time.' : 'Kies een ander tijdstip.');
+      setApptSubmitting(false);
+      return;
+    }
 
     try {
       const res = await fetch('/api/appointments/public', {
@@ -176,7 +181,7 @@ export default function Contact() {
         </section>
 
         {/* Form + Side Info: contain horizontal entrance motion locally, preserving vertical overflow. */}
-        <section className="py-20 overflow-x-clip bg-linear-to-br from-slate-50 to-blue-50">
+        <section id="contact-form" className="scroll-mt-24 py-20 overflow-x-clip bg-linear-to-br from-slate-50 to-blue-50">
           <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
             <div className="grid items-start grid-cols-1 gap-12 lg:grid-cols-5">
 
@@ -199,8 +204,19 @@ export default function Contact() {
                     {t.contactPage.formSubtitle}
                   </p>
 
+                  {!apptSubmitting && (
+                    <div className="mb-6 grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1" role="group" aria-label={lang === 'en' ? 'Contact options' : 'Contactopties'}>
+                      {[false, true].map((booking) => (
+                        <button key={String(booking)} type="button" aria-pressed={isApptMode === booking}
+                          className={`rounded-lg px-3 py-2 text-sm font-semibold ${isApptMode === booking ? 'bg-white text-blue-800 shadow-sm' : 'text-slate-700 hover:bg-white/70'}`}
+                          onClick={() => { if (booking === isApptMode) return; setIsApptMode(booking); setApptSelection(null); setApptError(null); }}>
+                          {booking ? (lang === 'en' ? 'Book an appointment' : 'Plan een afspraak') : (lang === 'en' ? 'Send a message' : 'Stuur een bericht')}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {/* ── Appointment success ───────────────────────────────── */}
-                  {apptDone && apptConfirmed ? (
+                  {isApptMode && apptDone && apptConfirmed ? (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.97 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -215,11 +231,11 @@ export default function Contact() {
                       </p>
                       <div className="bg-slate-50 border border-slate-200 rounded-2xl px-6 py-4 text-sm space-y-1 text-left w-full max-w-xs mb-6">
                         <p><span className="font-semibold text-slate-600">{t.contactPage.apptType}:</span> {apptConfirmed.type.name}</p>
-                        <p className="capitalize"><span className="font-semibold text-slate-600">{t.contactPage.apptDate}:</span> {apptConfirmed.date.toLocaleDateString(lang === 'en' ? 'en-GB' : 'nl-BE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-                        <p><span className="font-semibold text-slate-600">{t.contactPage.apptTime}:</span> {apptConfirmed.time}</p>
+                        <p className="capitalize"><span className="font-semibold text-slate-600">{t.contactPage.apptDate}:</span> {apptConfirmed.date.toLocaleDateString(lang === 'en' ? 'en-GB' : 'nl-BE', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                        <p><span className="font-semibold text-slate-600">{t.contactPage.apptTime}:</span> {apptConfirmed.time} (Europe/Brussels)</p>
                       </div>
                       <button
-                        onClick={() => { setApptDone(false); setApptConfirmed(null); setApptSelection(null); setOnderwerp(''); }}
+                        onClick={() => { setApptDone(false); setApptConfirmed(null); setApptSelection(null); }}
                         className="text-sm text-blue-600 hover:underline"
                       >
                         {t.contactPage.apptNewBooking}
@@ -227,7 +243,7 @@ export default function Contact() {
                     </motion.div>
 
                   /* ── Message success ──────────────────────────────────── */
-                  ) : state.success ? (
+                  ) : !isApptMode && state.success ? (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
@@ -244,7 +260,7 @@ export default function Contact() {
                   ) : (
                     <form
                       action={formAction}
-                      onSubmit={(e) => { if (isApptMode) e.preventDefault(); }}
+                      onSubmit={(e) => { if (isApptMode) { e.preventDefault(); void handleAppointmentSubmit(); } }}
                       className="space-y-6"
                     >
                       <input type="hidden" name="locale" value={lang} />
@@ -298,7 +314,7 @@ export default function Contact() {
                       </div>
 
                       {/* Phone + Subject */}
-                      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                      {!isApptMode && <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <div>
                           <label htmlFor="telefoon" className="block mb-2 text-sm font-semibold text-slate-700">
                             {t.contactPage.phoneLabel}
@@ -325,12 +341,12 @@ export default function Contact() {
                             className="w-full px-4 py-3 transition-all duration-200 bg-white border-2 appearance-none cursor-pointer border-slate-200 rounded-xl focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 text-slate-800"
                           >
                             <option value="" disabled>{t.contactPage.subjectPlaceholder}</option>
-                            {onderwerpOpties.map((opt) => (
+                            {onderwerpOpties.slice(1).map((opt) => (
                               <option key={opt} value={opt}>{opt}</option>
                             ))}
                           </select>
                         </div>
-                      </div>
+                      </div>}
 
                       {/* Inline appointment picker — shown when subject = plan een afspraak */}
                       <AnimatePresence>
@@ -347,7 +363,7 @@ export default function Contact() {
                                 <CalendarDays size={16} className="text-blue-500" />
                                 <span className="text-sm font-semibold text-slate-700">{t.contactPage.selectTime}</span>
                               </div>
-                              <InlineAppointmentPicker onChange={setApptSelection} />
+                              <InlineAppointmentPicker onChange={setApptSelection} language={lang} />
                             </div>
                           </motion.div>
                         )}
@@ -391,8 +407,7 @@ export default function Contact() {
                       {/* Submit */}
                       {isApptMode ? (
                         <motion.button
-                          type="button"
-                          onClick={handleAppointmentSubmit}
+                          type="submit"
                           disabled={apptSubmitting || !apptSelection || !nameVal.trim() || !emailVal.trim()}
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}

@@ -4,12 +4,12 @@ import { useLanguage } from '@/contexts/LanguageContext';
 
 const QUESTIONS = {
   nl: [
-    { question: 'Wat kost mijn project?', answer: 'Maatwerkopdrachten worden op offerte-basis uitgewerkt. Tijdens een kennismaking bespreken we je doelen, de gewenste functies en je budget. De maandelijkse pakketten en eenmalige diensten staan hierboven wanneer ze beschikbaar zijn.' },
+    { question: 'Wat kost mijn project?', answer: 'Maatwerkopdrachten worden op offerte-basis uitgewerkt. Tijdens een kennismaking bespreken we je doelen, de gewenste functies en je budget. In de prijssectie zie je welke opties er zijn en wat je budget bepaalt.' },
     { question: 'Hoe verloopt de samenwerking?', answer: 'We beginnen met je wensen, doelgroep en doelen. Daarna volgen planning, design en ontwikkeling, met regelmatige updates. Timing en scope stemmen we af op je project.' },
     { question: 'Kan ik ook terecht voor ondersteuning?', answer: 'Ja. Naast nieuwe websites help ik met ondersteuning, updates en verdere ontwikkeling. Bespreek wat je nodig hebt, dan bekijken we welke dienst of welk pakket daarbij aansluit.' },
   ],
   en: [
-    { question: 'What will my project cost?', answer: 'Custom projects are quote-based. During an introduction we discuss your goals, the features you need and your budget. Monthly packages and one-time services are listed above when available.' },
+    { question: 'What will my project cost?', answer: 'Custom projects are quote-based. During an introduction we discuss your goals, the features you need and your budget. The pricing section shows the available options and what affects your budget.' },
     { question: 'How does working together work?', answer: 'We start with your needs, audience and goals. Planning, design and development follow, with regular updates. The timeline and scope are tailored to your project.' },
     { question: 'Can I get ongoing support?', answer: 'Yes. Alongside new websites, I help with support, updates and further development. Tell me what you need and we can explore the service or package that fits.' },
   ],

@@ -155,7 +155,7 @@ Statistisch gezien bijna zeker: 92% van de top 100 meest bezochte websites heeft
 Nee. Monkey testing is sterk in het vinden van JavaScript-crashes en onverwacht gedrag bij rare input. Een professionele audit kijkt ook naar SEO-structuur, conversie-optimalisatie, laadtijden op mobiele netwerken, beveiliging en toegankelijkheid op een diepte die een geautomatiseerde tool niet kan beoordelen. De twee vullen elkaar aan.
 `,
   author: 'Jonas',
-  publishedAt: '2026-09-21',
+  publishedAt: '2026-10-26',
   originalPublishedAt: '2026-05-17',
   updatedAt: '2026-10-16',
   category: 'Web Development',

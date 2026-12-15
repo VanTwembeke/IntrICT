@@ -171,7 +171,7 @@ Voor moderne webprojecten is het vaak verstandiger om te kiezen voor een stack d
 
 Wie vandaag bouwt voor morgen, kijkt verder dan WordPress.`,
   author: 'Jonas',
-  publishedAt: '2026-08-10',
+  publishedAt: '2026-09-14',
   originalPublishedAt: '2026-04-11',
   updatedAt: '2026-10-16',
   category: 'Web Development',

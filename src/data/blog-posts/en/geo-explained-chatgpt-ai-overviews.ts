@@ -188,7 +188,7 @@ The fundamentals are simple: write as if you are answering questions, make your 
 
 Want to know where your business stands today in AI search engines? IntrICT performs GEO audits for Belgian SMEs, with concrete actions based on where your brand does — or does not — appear in ChatGPT, Perplexity, and Google AI Overviews. Get in touch for a free introductory conversation, and discover how we build your visibility in the AI era together.`,
   author: 'Jonas',
-  publishedAt: '2026-08-24',
+  publishedAt: '2026-09-28',
   originalPublishedAt: '2026-04-20',
   updatedAt: '2026-10-16',
   category: 'Digital Strategy',

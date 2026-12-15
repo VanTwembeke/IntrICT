@@ -171,7 +171,7 @@ For modern web projects, it is often wiser to choose a stack that is built with 
 
 Those who build for tomorrow look beyond WordPress.`,
   author: 'Jonas',
-  publishedAt: '2026-08-10',
+  publishedAt: '2026-09-14',
   originalPublishedAt: '2026-04-11',
   updatedAt: '2026-10-16',
   category: 'Web Development',

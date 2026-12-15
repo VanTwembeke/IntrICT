@@ -116,7 +116,7 @@ In 2026 is de lokale, AI-gedreven designer niet de kleine speler die het moet op
 
 Wie slim bouwt, kiest lokaal.`,
   author: 'Jonas',
-  publishedAt: '2026-08-17',
+  publishedAt: '2026-09-21',
   originalPublishedAt: '2026-04-16',
   updatedAt: '2026-10-16',
   category: 'Digital Strategy',

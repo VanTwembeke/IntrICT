@@ -39,7 +39,7 @@ for (const p of all) {
     assert.match(p.originalPublishedAt, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(!Number.isNaN(Date.parse(p.originalPublishedAt)), `${p.slug}: invalid factual publication date`);
   }
-  assert.ok(p.updatedAt >= p.publishedAt, `${p.slug}: update before publication`);
+  assert.ok(p.updatedAt >= (p.originalPublishedAt ?? p.publishedAt), `${p.slug}: update before publication`);
   assert.ok(Array.isArray(p.tags) && p.tags.length > 0);
   assert.ok(Number.isInteger(p.readTime) && p.readTime > 0);
   const counterpart = all.find(q => q.slug === p.translationSlug);

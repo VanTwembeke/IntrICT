@@ -178,7 +178,7 @@ Modern responsive websites are a combination of design, technology, and performa
 
 Whether it's a simple landing page or a complex web application, the core remains the same: an optimal experience for every user, regardless of the device.`,
   author: 'Jonas',
-  publishedAt: '2026-07-06',
+  publishedAt: '2026-08-10',
   originalPublishedAt: '2026-03-27',
   updatedAt: '2026-10-16',
   category: 'Web Development',

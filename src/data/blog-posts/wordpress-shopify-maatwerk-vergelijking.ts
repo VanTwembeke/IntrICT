@@ -195,7 +195,7 @@ WordPress blijft de sterkste keuze voor B2B-sites, blogs en leadgeneratie. Shopi
 
 Twijfel je over de juiste keuze voor jouw project? Bij IntrICT doen we een platformagnostische analyse op basis van jouw drie-jaar-doelen — zonder verkooppraatje. Neem contact op voor een vrijblijvend gesprek.`,
   author: 'Jonas',
-  publishedAt: '2026-09-07',
+  publishedAt: '2026-10-12',
   originalPublishedAt: '2026-04-23',
   updatedAt: '2026-10-16',
   category: 'Web Development',

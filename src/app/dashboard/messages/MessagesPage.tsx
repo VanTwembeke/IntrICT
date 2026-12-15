@@ -125,40 +125,106 @@ export default memo(function MessagesPage({ profile, allProfiles, initialConvers
   const [sendNotice, setSendNotice] = useState('');
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
 
+  const selectedRef = useRef<string | null>(null);
+  const detailRequest = useRef(0);
+  const sendInProgress = useRef(false);
+  const drafts = useRef(new Map<string, { text: string; files: File[]; reply: Message | null }>());
+  const [detailError, setDetailError] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(initialConversations.length === 20);
+  const nextOffset = useRef(initialConversations.length);
+  const listRequest = useRef(0);
+  const pageSize = 50;
+
+  const selectConversation = (id: string) => {
+    const former = selectedRef.current;
+    if (sendInProgress.current || former === id) return;
+    if (former) drafts.current.set(former, { text: newMessage, files: attachments, reply: replyingTo });
+    const draft = drafts.current.get(id);
+    selectedRef.current = id;
+    detailRequest.current++;
+    setSelectedConversation(id);
+    setConversationDetail(null);
+    setMessages([]);
+    setDetailError(false);
+    setSendNotice('');
+    setNewMessage(draft?.text ?? '');
+    setAttachments(draft?.files ?? []);
+    setReplyingTo(draft?.reply ?? null);
+  };
+
   const isAdmin = profile.role === 'admin';
 
-  const fetchConversations = useCallback(async () => {
-    setRefreshing(true);
+  const fetchConversations = useCallback(async (more = false) => {
+    const request = ++listRequest.current;
+    const offset = more ? nextOffset.current : 0;
+    const limit = more ? pageSize : Math.max(pageSize, nextOffset.current);
+    const previousCount = nextOffset.current;
+    setRefreshing(!more);
+    setLoadingMore(more);
     try {
-      const response = await fetch('/api/messages');
+      // The API caps one page at 100. Refresh the first page without dropping
+      // already loaded rows if the user has paged beyond that cap.
+      const size = Math.min(limit, 100);
+      const url = size === pageSize && offset === 0 ? '/api/messages' : `/api/messages?limit=${size}&offset=${offset}`;
+      const response = await fetch(url, { cache: 'no-store' });
       if (!response.ok) throw new Error('Conversation source unavailable');
       const data = await response.json();
       if (!Array.isArray(data?.conversations)) throw new Error('Invalid conversation response');
-      setConversations(data.conversations);
+      if (request !== listRequest.current) return;
+
+      const rows = data.conversations as Conversation[];
+      const keepLoadedTail = !more && previousCount > size && rows.length === size;
+      setConversations((previous) => {
+        if (!more && !keepLoadedTail) return rows;
+        const byId = new Map(previous.map((row) => [row.id, row]));
+        for (const row of rows) byId.set(row.id, row);
+        return [...byId.values()].sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+      });
+      if (!keepLoadedTail) {
+        nextOffset.current = offset + rows.length;
+        setHasMore(rows.length === size);
+      }
       setLoadError('');
     } catch (error) {
+      if (request !== listRequest.current) return;
       console.error('Failed to fetch conversations:', error);
       setLoadError('Gesprekken konden niet worden geladen. Probeer opnieuw.');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (request === listRequest.current) {
+        setLoading(false);
+        setRefreshing(false);
+        setLoadingMore(false);
+      }
     }
   }, []);
 
   const fetchConversation = useCallback(async (conversationId: string) => {
+    if (selectedRef.current !== conversationId) return false;
+    const request = ++detailRequest.current;
+    const isCurrent = () => selectedRef.current === conversationId && detailRequest.current === request;
+    setDetailError(false);
     try {
-      const response = await fetch(`/api/messages/conversation/${conversationId}`);
+      const response = await fetch(`/api/messages/conversation/${conversationId}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Conversation unavailable');
       const data = await response.json();
+      if (data?.conversation?.id !== conversationId || !Array.isArray(data.messages)) {
+        throw new Error('Invalid conversation detail');
+      }
+      if (!isCurrent()) return false;
       setConversationDetail(data.conversation);
-      // Ensure message_attachments is always an array
-      const messagesWithAttachments = (data.messages || []).map((msg: Message) => ({
+      setMessages(data.messages.map((msg: Message) => ({
         ...msg,
         message_attachments: msg.message_attachments || [],
-        parent_message: msg.parent_message || null
-      }));
-      setMessages(messagesWithAttachments);
+        parent_message: msg.parent_message || null,
+      })));
+      return true;
     } catch (error) {
-      console.error('Failed to fetch conversation:', error);
+      if (isCurrent()) {
+        console.error('Failed to fetch conversation:', error);
+        setDetailError(true);
+      }
+      return false;
     }
   }, []);
 
@@ -170,14 +236,16 @@ export default memo(function MessagesPage({ profile, allProfiles, initialConvers
 
   useEffect(() => {
     if (selectedConversation) {
-      fetchConversation(selectedConversation).then(() => {
-        fetchConversations();
+      fetchConversation(selectedConversation).then((loaded) => {
+        if (loaded) void fetchConversations();
       });
     }
   }, [selectedConversation, fetchConversation, fetchConversations]);
 
   const sendMessage = async () => {
-    if (sending || !selectedConversation || (!newMessage.trim() && attachments.length === 0)) return;
+    if (sendInProgress.current || !selectedConversation || selectedRef.current !== selectedConversation ||
+        conversationDetail?.id !== selectedConversation || detailError || (!newMessage.trim() && attachments.length === 0)) return;
+    sendInProgress.current = true;
 
     const messageContent = newMessage.trim();
     const messageAttachments = [...attachments];
@@ -253,6 +321,7 @@ export default memo(function MessagesPage({ profile, allProfiles, initialConvers
       // The server may have committed before the connection failed. Never replay.
       await fetchConversation(selectedConversation);
     } finally {
+      sendInProgress.current = false;
       setSending(false);
     }
   };
@@ -318,7 +387,7 @@ export default memo(function MessagesPage({ profile, allProfiles, initialConvers
       setNewSubject('');
       setNewConversationMessage('');
       setNewConversationFiles([]);
-      setSelectedConversation(data.conversationId);
+      if (!selectedRef.current) selectConversation(data.conversationId);
       await fetchConversations();
     } catch (error) {
       console.error('Failed to confirm conversation:', error);
@@ -597,7 +666,7 @@ export default memo(function MessagesPage({ profile, allProfiles, initialConvers
                 {loadError && (
                   <div role="alert" className="p-4 text-sm text-red-700 bg-red-50">
                     <p>{loadError}</p>
-                    <button type="button" onClick={fetchConversations} disabled={refreshing}
+                    <button type="button" onClick={() => void fetchConversations()} disabled={refreshing}
                       className="mt-2 font-semibold underline disabled:opacity-50">
                       {refreshing ? 'Opnieuw laden...' : 'Opnieuw proberen'}
                     </button>
@@ -616,13 +685,8 @@ export default memo(function MessagesPage({ profile, allProfiles, initialConvers
                     conversations.map((conversation) => (
                       <motion.button
                         key={conversation.id}
-                        onClick={() => {
-                          setSelectedConversation(conversation.id);
-                          // Optimistisch de badge direct verbergen
-                          setConversations(prev =>
-                            prev.map(c => c.id === conversation.id ? { ...c, unread_count: 0 } : c)
-                          );
-                        }}
+                        onClick={() => selectConversation(conversation.id)}
+                        disabled={sending}
                         whileHover={{ backgroundColor: 'rgba(59,130,246,0.05)' }}
                         className={`w-full p-4 text-left border-b border-slate-100 transition-colors ${
                           selectedConversation === conversation.id
@@ -655,12 +719,27 @@ export default memo(function MessagesPage({ profile, allProfiles, initialConvers
                       </motion.button>
                     ))
                   )}
+                  {hasMore && (
+                    <button type="button" onClick={() => void fetchConversations(true)}
+                      disabled={loadingMore || refreshing}
+                      className="w-full px-4 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50 disabled:opacity-50">
+                      {loadingMore ? 'Gesprekken laden…' : 'Meer gesprekken laden'}
+                    </button>
+                  )}
                 </div>
               </div>
 
               {/* ── Main Message Area ────────────────────────────────────── */}
               <div className="flex min-w-0 flex-col flex-1">
-                {selectedConversation && conversationDetail ? (
+                {selectedConversation && detailError ? (
+                  <div role="alert" className="m-4 rounded-xl bg-red-50 p-4 text-sm text-red-700">
+                    <p>Dit gesprek kon niet worden geladen.</p>
+                    <button type="button" className="mt-2 font-semibold underline"
+                      onClick={() => void fetchConversation(selectedConversation).then((loaded) => { if (loaded) void fetchConversations(); })}>
+                      Opnieuw proberen
+                    </button>
+                  </div>
+                ) : selectedConversation && conversationDetail?.id === selectedConversation ? (
                   <>
                     {/* conversation header */}
                     <div className="p-6 bg-white border-b border-slate-200">
@@ -901,7 +980,7 @@ export default memo(function MessagesPage({ profile, allProfiles, initialConvers
                   </>
                 ) : (
                   <div className="flex items-center justify-center flex-1">
-                    <motion.div
+                    {selectedConversation ? <p role="status" className="text-sm text-slate-500">Gesprek laden…</p> : <motion.div
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.5 }}
@@ -922,7 +1001,7 @@ export default memo(function MessagesPage({ profile, allProfiles, initialConvers
                         </button>
                         .
                       </p>
-                    </motion.div>
+                    </motion.div>}
                   </div>
                 )}
               </div>

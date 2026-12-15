@@ -191,3 +191,7 @@ ios/
 ############################
 *.local.json
 config.local.js
+
+# Internal planning documents are not website assets.
+/public/files/Business Plan Intr-ICT.docx
+/public/files/Financieel Plan Intr-ICT.docx

@@ -4,6 +4,7 @@
 import { useEffect } from 'react';
 import Lenis from 'lenis';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   Smartphone,
@@ -19,12 +20,13 @@ import {
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import BackToTop from '@/components/common/BackToTop';
+import { servicePages } from '@/data/service-pages';
 import { useLanguage } from '@/contexts/LanguageContext';
 
 const SERVICE_ICONS = [BookOpen, GraduationCap, Zap, Shield, FileText, Code];
 
 export default function Oplossingen() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const s = t.solutions;
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export default function Oplossingen() {
     <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
       <Header />
 
-      <main>
+      <main id="main-content">
         {/* Banner Section */}
         <section className="relative overflow-hidden min-h-[420px] md:min-h-[520px] flex items-center pt-16">
           <Image
@@ -192,6 +194,21 @@ export default function Oplossingen() {
           </motion.div>
 
         </div>
+        {lang === 'nl' && (
+          <section aria-labelledby="service-detail-heading" className="mx-auto max-w-6xl px-6 pb-16">
+            <h2 id="service-detail-heading" className="mb-5 text-2xl font-bold text-slate-900">Bekijk een dienst in detail</h2>
+            <ul className="grid gap-4 md:grid-cols-3">
+              {servicePages.map((service) => (
+                <li key={service.slug}>
+                  <Link href={`/oplossingen/${service.slug}`} className="block rounded-xl border border-slate-200 bg-white p-5 text-blue-800 hover:border-blue-300">
+                    <span className="font-semibold">{service.name}</span>
+                    <span className="mt-2 block text-sm leading-relaxed text-slate-600">{service.summary}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
 
       <Footer />

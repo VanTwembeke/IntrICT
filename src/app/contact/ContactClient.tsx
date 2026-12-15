@@ -1,5 +1,6 @@
 'use client';
 
+import { findServicePage } from '@/data/service-pages';
 import { useEffect, useState, useActionState } from 'react';
 import Lenis from 'lenis';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -16,7 +17,7 @@ import { brusselsSlotToInstant } from '@/lib/booking-time';
 
 const initialState: ContactFormState = { success: false };
 
-export default function Contact({ initialBooking = false }: { initialBooking?: boolean }) {
+export default function Contact({ initialBooking = false, initialService }: { initialBooking?: boolean; initialService?: string }) {
   const { t, lang } = useLanguage();
   const [state, formAction, pending] = useActionState(sendContactForm, initialState);
   const [openFaq, setOpenFaq]        = useState<number | null>(null);
@@ -390,6 +391,7 @@ export default function Contact({ initialBooking = false }: { initialBooking?: b
                             <textarea
                               id="bericht"
                               name="bericht"
+                              defaultValue={findServicePage(initialService)?.prompt}
                               minLength={limits.bericht.min}
                               maxLength={limits.bericht.max}
                               required={!isApptMode}

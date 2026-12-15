@@ -1,6 +1,7 @@
 export const runtime = 'nodejs';
 
 import { NextResponse } from 'next/server';
+import { nextRecurringDate } from '@/lib/invoice-recurrence';
 import React from 'react';
 import { renderToBuffer } from '@react-pdf/renderer';
 import { createClient } from '@/lib/supabase/server';
@@ -13,14 +14,6 @@ function generateInvoiceNumber(type: 'invoice' | 'credit_note' = 'invoice'): str
   const year = new Date().getFullYear();
   const rand = Math.floor(Math.random() * 9000) + 1000;
   return type === 'credit_note' ? `CN-${year}-${rand}` : `INV-${year}-${rand}`;
-}
-
-function nextRecurringDate(base: string, interval: 'monthly' | 'quarterly' | 'yearly'): string {
-  const d = new Date(base);
-  if (interval === 'monthly')   d.setMonth(d.getMonth() + 1);
-  if (interval === 'quarterly') d.setMonth(d.getMonth() + 3);
-  if (interval === 'yearly')    d.setFullYear(d.getFullYear() + 1);
-  return d.toISOString().slice(0, 10);
 }
 
 export async function GET(request: Request) {
@@ -261,7 +254,11 @@ export async function POST(request: Request) {
   }));
 
   const { error: itemErr } = await supabase.from('invoice_items').insert(itemRows);
-  if (itemErr) return NextResponse.json({ error: itemErr.message }, { status: 500 });
+  if (itemErr) {
+    const { error: cleanupError } = await supabase.from('invoices').delete().eq('id', invoice.id);
+    if (cleanupError) console.error('Could not remove incomplete invoice', invoice.id);
+    return NextResponse.json({ error: 'Factuurlijnen konden niet worden opgeslagen.' }, { status: 500 });
+  }
 
   // ── Activity log ──────────────────────────────────────────────────────────
   await supabase.from('activity_logs').insert({

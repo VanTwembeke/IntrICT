@@ -43,13 +43,26 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
   const [statusOpen, setStatusOpen] = useState(false);
   const [pdfLang, setPdfLang] = useState<'nl' | 'en'>(initial.language ?? 'nl');
 
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [savingLanguage, setSavingLanguage] = useState(false);
+
   const handlePdfLangChange = async (lang: 'nl' | 'en') => {
-    setPdfLang(lang);
-    await fetch(`/api/invoices/${invoice.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ language: lang }),
-    });
+    if (lang === pdfLang || savingLanguage) return;
+    setSavingLanguage(true);
+    setActionError(null);
+    try {
+      const res = await fetch(`/api/invoices/${invoice.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ language: lang }),
+      });
+      if (!res.ok) throw new Error();
+      setPdfLang(lang);
+    } catch {
+      setActionError('De PDF-taal is niet opgeslagen. Probeer opnieuw.');
+    } finally {
+      setSavingLanguage(false);
+    }
   };
 
   const cfg = STATUS_CONFIG[invoice.status];
@@ -58,16 +71,18 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
   const updateStatus = async (status: InvoiceStatus) => {
     setSaving(true);
     setStatusOpen(false);
+    setActionError(null);
     try {
       const res = await fetch(`/api/invoices/${invoice.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status }),
       });
-      if (res.ok) {
-        const data = await res.json();
-        setInvoice((prev) => ({ ...prev, status: data.status }));
-      }
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setInvoice((prev) => ({ ...prev, status: data.status }));
+    } catch {
+      setActionError('De factuurstatus is niet gewijzigd. Probeer opnieuw.');
     } finally {
       setSaving(false);
     }
@@ -75,6 +90,7 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
 
   const handleDownloadPDF = async () => {
     setDownloading(true);
+    setActionError(null);
     try {
       const res = await fetch(`/api/invoices/${invoice.id}/pdf`);
       if (!res.ok) throw new Error('PDF generatie mislukt');
@@ -85,6 +101,8 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
       a.download = `factuur-${invoice.invoice_number}.pdf`;
       a.click();
       URL.revokeObjectURL(url);
+    } catch {
+      setActionError('De PDF kon niet worden gedownload. Probeer opnieuw.');
     } finally {
       setDownloading(false);
     }
@@ -93,9 +111,13 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
   const handleDelete = async () => {
     if (!confirm('Factuur permanent verwijderen?')) return;
     setDeleting(true);
+    setActionError(null);
     try {
-      await fetch(`/api/invoices/${invoice.id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/invoices/${invoice.id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error();
       router.push('/dashboard/facturen');
+    } catch {
+      setActionError('De factuur kon niet worden verwijderd. Controleer en probeer opnieuw.');
     } finally {
       setDeleting(false);
     }
@@ -105,6 +127,9 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
+      {actionError && (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">{actionError}</p>
+      )}
       {/* Header */}
       <div className="flex flex-wrap items-center gap-3">
         <Link
@@ -192,7 +217,7 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
 
         <button
           onClick={handleDownloadPDF}
-          disabled={downloading}
+          disabled={downloading || savingLanguage}
           className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-white transition-colors bg-blue-600 rounded-xl hover:bg-blue-700 disabled:opacity-60"
         >
           <Download size={15} />

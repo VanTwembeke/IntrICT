@@ -7,7 +7,9 @@
 // Add CRON_SECRET=<random-string> to Vercel environment variables.
 
 import { NextResponse } from 'next/server';
+import { nextRecurringDate } from '@/lib/invoice-recurrence';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { brusselsToday } from '@/lib/booking-time';
 import { COMPANY } from '@/lib/company';
 
 function generateInvoiceNumber(): string {
@@ -16,29 +18,21 @@ function generateInvoiceNumber(): string {
   return `INV-${year}-${rand}`;
 }
 
-function nextRecurringDate(base: string, interval: 'monthly' | 'quarterly' | 'yearly'): string {
-  const d = new Date(base);
-  if (interval === 'monthly')   d.setMonth(d.getMonth() + 1);
-  if (interval === 'quarterly') d.setMonth(d.getMonth() + 3);
-  if (interval === 'yearly')    d.setFullYear(d.getFullYear() + 1);
-  return d.toISOString().slice(0, 10);
-}
-
 function addDays(dateStr: string, days: number): string {
   const d = new Date(dateStr);
-  d.setDate(d.getDate() + days);
+  d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
 
 export async function GET(request: Request) {
   // Verify the Vercel cron secret
   const auth = request.headers.get('authorization');
-  if (process.env.CRON_SECRET && auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   const admin = createAdminClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = brusselsToday().toISOString().slice(0, 10);
 
   // Fetch all recurring invoices that are due (or overdue)
   const { data: dueInvoices, error: fetchErr } = await admin
@@ -73,6 +67,8 @@ export async function GET(request: Request) {
       // The new invoice's issue date = the scheduled recurring date
       const newIssueDate = inv.recurring_next_date as string;
       const newDueDate   = addDays(newIssueDate, COMPANY.payment_days);
+      const updatedNextDate = nextRecurringDate(newIssueDate, inv.recurring_interval, inv.recurring_start_date ?? inv.issue_date);
+      if (!inv.items?.length) throw new Error('Bronfactuur heeft geen factuurlijnen.');
 
       // Create the new invoice (a standalone copy — not itself recurring)
       const { data: newInvoice, error: insertErr } = await admin
@@ -81,7 +77,7 @@ export async function GET(request: Request) {
           invoice_number:    newNumber,
           profile_id:        inv.profile_id,
           dossier_id:        inv.dossier_id,
-          status:            'sent',      // Auto-send recurring invoices
+          status:            'draft',     // Review before sending; this job never sends mail
           issue_date:        newIssueDate,
           due_date:          newDueDate,
           subtotal:          inv.subtotal,
@@ -112,6 +108,7 @@ export async function GET(request: Request) {
       // Clone line items to the new invoice
       const itemRows = (inv.items ?? []).map((item: {
         description: string;
+        notes?: string | null;
         quantity: number;
         unit_price: number;
         total: number;
@@ -119,22 +116,38 @@ export async function GET(request: Request) {
       }) => ({
         invoice_id:  newInvoice.id,
         description: item.description,
+        notes:       item.notes ?? null,
         quantity:    item.quantity,
         unit_price:  item.unit_price,
         total:       item.total,
         package_id:  item.package_id,
       }));
 
-      if (itemRows.length) {
-        await admin.from('invoice_items').insert(itemRows);
+      const { error: itemError } = await admin.from('invoice_items').insert(itemRows);
+      if (itemError) {
+        const { error: cleanupError } = await admin.from('invoices').delete().eq('id', newInvoice.id);
+        if (cleanupError) console.error('Could not remove incomplete recurring invoice draft', newInvoice.id);
+        throw new Error('Factuurlijnen konden niet worden gekopieerd.');
       }
 
-      // Advance the schedule on the parent invoice
-      const updatedNextDate = nextRecurringDate(newIssueDate, inv.recurring_interval);
-      await admin
+      // Compare and swap: only one overlapping runner may advance this occurrence.
+      const { data: advanced, error: advanceError } = await admin
         .from('invoices')
         .update({ recurring_next_date: updatedNextDate })
-        .eq('id', inv.id);
+        .eq('id', inv.id)
+        .eq('recurring_next_date', newIssueDate)
+        .select('id')
+        .maybeSingle();
+      if (advanceError) {
+        // If the request outcome is uncertain, preserve the draft for reconciliation.
+        console.error('Could not verify recurring invoice cursor update', newInvoice.id, inv.id);
+        throw new Error('Controleer de volgende factuurdatum en het aangemaakte concept.');
+      }
+      if (!advanced) {
+        const { error: cleanupError } = await admin.from('invoices').delete().eq('id', newInvoice.id);
+        if (cleanupError) console.error('Could not remove extra recurring invoice draft', newInvoice.id);
+        throw new Error('Deze periode is al verwerkt.');
+      }
 
       // Log activity
       await admin.from('activity_logs').insert({

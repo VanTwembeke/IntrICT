@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { blogPosts } from '@/data/blog-posts';
+import { servicePages } from '@/data/service-pages';
 import { blogPostsEn } from '@/data/blog-posts/en';
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -94,5 +95,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       : {}),
   }));
 
-  return [...staticRoutes, ...blogRoutes];
+  return [...staticRoutes, ...servicePages.map(({ slug }) => ({ url: `${siteUrl}/oplossingen/${slug}` })), ...blogRoutes];
 }

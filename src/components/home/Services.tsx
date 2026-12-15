@@ -28,8 +28,8 @@ export default function Services() {
               <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-700"><Icon size={24} aria-hidden="true" /></div>
               <h3 className="text-2xl font-bold text-slate-900">{service.title}</h3>
               <p className="mt-4 flex-1 leading-relaxed text-slate-600">{service.description}</p>
-              <Link href="/contact" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">{t.contactSection.cta1}<ArrowRight size={16} aria-hidden="true" /></Link>
-              <Link href={`/blog/${SLUGS[lang][i]}`} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">{service.buttonText}</Link>
+              <Link href={en ? "/contact" : `/contact?dienst=${SLUGS.nl[i]}#contact-form`} className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">{t.contactSection.cta1}<ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link href={en ? `/blog/${SLUGS.en[i]}` : `/oplossingen/${SLUGS.nl[i]}`} className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">{service.buttonText}</Link>
             </article>;
           })}
         </div>

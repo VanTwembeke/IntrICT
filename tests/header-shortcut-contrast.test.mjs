@@ -47,13 +47,13 @@ for (const locale of ['nl', 'en']) test(`${locale}: search palette secondary tex
 for (const locale of ['nl', 'en']) {
   test(`${locale}: exact blog archive has stable light header at top and after scrolling`, async () => {
     lang = locale;
-    pathname = '/blog';
+    pathname = locale === 'en' ? '/en/blog' : '/blog';
     const { container, getByRole } = render(React.createElement(Header));
     await waitFor(() => expect(getByRole('button', { name: (locale === 'nl' ? nl : en).header.login })).toBeTruthy());
     const assertLight = () => {
       const header = container.querySelector('header');
       expect(header.classList.contains('bg-white/92')).toBe(true);
-      expect(header.querySelector('a[href="/blog"]').classList.contains('text-slate-900')).toBe(true);
+      expect(header.querySelector(`a[href="${pathname}"]`).classList.contains('text-slate-900')).toBe(true);
       expect(header.querySelector('a[href="/portfolio"]').classList.contains('text-slate-600')).toBe(true);
       expect(header.querySelector('a[href="/"] svg').innerHTML).toContain('#2B2F43');
       expect(header.querySelector('kbd').classList.contains('text-slate-600')).toBe(true);

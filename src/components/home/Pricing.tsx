@@ -76,7 +76,7 @@ export default function Pricing({ monthlyPackages, oneTimePackages }: PricingPro
                 aria-pressed={key === 'monthly' ? isMonthly : !isMonthly}
                 aria-controls="pricing-offers"
                 onClick={() => setTab(key)}
-                className={`rounded-xl px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${(key === 'monthly' ? isMonthly : !isMonthly) ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-700 hover:bg-slate-100'}`}
+                className={`rounded-xl px-4 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${(key === 'monthly' ? isMonthly : !isMonthly) ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-700 hover:bg-slate-100'}`}
               >
                 {label}
               </button>

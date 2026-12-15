@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { LanguageProvider, useLanguage } from '../src/contexts/LanguageContext';
+import BlogLanguage from '../src/app/blog/BlogLanguage';
 import BlogPostClient from '../src/app/blog/[slug]/BlogPostClient';
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
@@ -26,13 +27,20 @@ const tree = route => React.createElement(LanguageProvider, null, React.createEl
 afterEach(() => { cleanup(); vi.clearAllMocks(); localStorage.clear(); document.documentElement.lang = 'nl-BE'; });
 
 for (const selected of ['nl', 'en']) {
-  test(`${selected}: article translation redirect still follows the selected context`, () => {
+  test(`${selected}: an article keeps its URL language until the visitor switches explicitly`, () => {
     localStorage.setItem('lang', selected);
     const opposite = selected === 'en' ? 'nl' : 'en';
-    const post = { id: 'redirect-fixture', title: 'Article', excerpt: 'Excerpt', content: 'Text', author: 'Jonas', publishedAt: '2026-03-27', category: 'Web', tags: [], image: '/images/test.svg', slug: `article-${opposite}`, translationSlug: `article-${selected}`, lang: opposite, readTime: 3 };
-    render(React.createElement(LanguageProvider, null, React.createElement(BlogPostClient, { initialPost: post, initialRelatedPosts: [] })));
-    expect(push).toHaveBeenLastCalledWith(`/blog/article-${selected}`);
-    expect(document.documentElement.lang).toBe(selected === 'en' ? 'en' : 'nl-BE');
+    const alternateHref = `/blog/article-${selected}`;
+    const post = { id: 'locale-fixture', title: 'Article', excerpt: 'Excerpt', content: 'Text', author: 'Jonas', publishedAt: '2026-03-27', category: 'Web', tags: [], image: '/images/test.svg', slug: `article-${opposite}`, translationSlug: `article-${selected}`, lang: opposite, readTime: 3 };
+    render(React.createElement(LanguageProvider, null, React.createElement(BlogLanguage, { lang: opposite, alternateHref },
+      React.createElement(BlogPostClient, { initialPost: post, initialRelatedPosts: [] }),
+      React.createElement(Selection))));
+    expect(push).not.toHaveBeenCalled();
+    expect(document.querySelector('main').lang).toBe(opposite === 'en' ? 'en' : 'nl-BE');
+    expect(document.documentElement.lang).toBe(opposite === 'en' ? 'en' : 'nl-BE');
+    expect(screen.getByRole('link', { name: opposite === 'en' ? 'Lees in het Nederlands' : 'Read in English' }).getAttribute('href')).toBe(alternateHref);
+    fireEvent.click(screen.getByRole('button', { name: selected }));
+    expect(push).toHaveBeenCalledExactlyOnceWith(alternateHref);
   });
 }
 

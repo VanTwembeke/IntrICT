@@ -40,7 +40,7 @@ interface PricingProps {
 }
 
 const guideIcons = [Globe, Lightbulb, Clock];
-const cardRows = 'grid row-span-5 grid-rows-subgrid gap-y-4 rounded-2xl border p-6 shadow-sm';
+const cardRows = 'grid grid-rows-[auto_auto_auto_1fr_auto] gap-y-4 rounded-2xl border p-6 shadow-sm';
 
 export default function Pricing({ monthlyPackages, oneTimePackages }: PricingProps) {
   const { t, lang } = useLanguage();
@@ -89,13 +89,13 @@ export default function Pricing({ monthlyPackages, oneTimePackages }: PricingPro
             {hasPackages ? (isMonthly ? p.monthlySubtitle : p.oneTimeSubtitle) : p.guideIntro}
           </p>
           {hasPackages ? (
-            <div className={`grid grid-cols-1 gap-5 sm:grid-cols-2 ${isMonthly ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
+            <div className={`grid auto-rows-fr grid-cols-1 gap-5 sm:auto-rows-auto sm:grid-cols-2 ${isMonthly ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
               {packages.map((pkg) => {
                 const c = safeColor(pkg.color);
                 return (
                   <article
                     key={pkg.id}
-                    className={`${cardRows} ${pkg.highlight ? 'border-blue-700 bg-linear-to-br from-blue-700 to-indigo-800 text-white shadow-blue-200' : 'border-slate-200 bg-white text-slate-900'}`}
+                    className={`${cardRows} sm:row-span-5 sm:grid-rows-subgrid ${pkg.highlight ? 'border-blue-700 bg-linear-to-br from-blue-700 to-indigo-800 text-white shadow-blue-200' : 'border-slate-200 bg-white text-slate-900'}`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span aria-hidden="true" className={`rounded-xl p-2.5 ${pkg.highlight ? 'bg-white/20 text-white' : c.iconBg}`}>{ICON[pkg.name] ?? <Globe size={20} />}</span>
@@ -130,11 +130,11 @@ export default function Pricing({ monthlyPackages, oneTimePackages }: PricingPro
               })}
             </div>
           ) : (
-            <div className="grid gap-5 lg:grid-cols-3">
+            <div className="grid auto-rows-fr gap-5 lg:auto-rows-auto lg:grid-cols-3">
               {p.guide.map((option, index) => {
                 const Icon = guideIcons[index] ?? Globe;
                 return (
-                  <article key={option.title} className={`${cardRows} border-slate-200 bg-white text-slate-900`}>
+                  <article key={option.title} className={`${cardRows} border-slate-200 bg-white text-slate-900 lg:row-span-5 lg:grid-rows-subgrid`}>
                     <span aria-hidden="true" className="w-fit rounded-xl bg-blue-100 p-2.5 text-blue-800"><Icon size={20} /></span>
                     <div>
                       <h3 className="mb-1 text-xl font-bold">{option.title}</h3>

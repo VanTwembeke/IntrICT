@@ -29,7 +29,7 @@ export default function BlogLanguage({ lang, alternateHref, children }: {
         router.push(alternateHref);
       },
     }}>
-      {children}
+      <div lang={htmlLang} data-page-language className="contents">{children}</div>
     </LanguageContext.Provider>
   );
 }

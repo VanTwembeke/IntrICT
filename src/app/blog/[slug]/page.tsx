@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import BlogLanguage from '../BlogLanguage';
+import { archives } from '../BlogArchivePage';
 import { blogPostsNl, blogPostsEn, getRelatedPosts } from '@/lib/blog-api';
 import BlogPostClient from './BlogPostClient';
 
 const SITE_URL = 'https://www.intrict.com';
 
 type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   // Pre-render pages for both NL and EN slugs
@@ -35,8 +40,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Build hreflang alternates when a translation exists
   const languageAlternates: Record<string, string> = {};
   if (post.translationSlug) {
-    const altLang = postLang === 'nl' ? 'en' : 'nl';
-    languageAlternates[postLang] = url;
+    const altLang = postLang === 'nl' ? 'en' : 'nl-BE';
+    languageAlternates[postLang === 'en' ? 'en' : 'nl-BE'] = url;
     languageAlternates[altLang] = `${SITE_URL}/blog/${post.translationSlug}`;
   }
 
@@ -109,14 +114,18 @@ export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
   const allPosts = [...blogPostsNl, ...blogPostsEn];
   const post = allPosts.find((p) => p.slug === slug);
-  const relatedPosts = post ? await getRelatedPosts(slug) : [];
+  if (!post) notFound();
+  const lang = post.lang === 'en' ? 'en' : 'nl';
+  const archive = archives[lang];
+  const alternate = post.translationSlug ? `/blog/${post.translationSlug}` : archives[lang === 'en' ? 'nl' : 'en'];
+  const relatedPosts = await getRelatedPosts(slug);
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-      { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: SITE_URL + archive },
       ...(post ? [{ '@type': 'ListItem', position: 3, name: post.title, item: `${SITE_URL}/blog/${post.slug}` }] : []),
     ],
   };
@@ -145,7 +154,7 @@ export default async function BlogPostPage({ params }: Props) {
           '@type': 'Organization',
           '@id': `${SITE_URL}/#organization`,
           name: 'IntrICT',
-          logo: { '@type': 'ImageObject', url: `${SITE_URL}/logo.png` },
+          logo: { '@type': 'ImageObject', url: `${SITE_URL}/brand/badge_light_v2.png` },
         },
         mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE_URL}/blog/${post.slug}` },
         keywords: post.tags.join(', '),
@@ -199,7 +208,9 @@ export default async function BlogPostPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }}
         />
       )}
-      <BlogPostClient initialPost={post ?? null} initialRelatedPosts={relatedPosts} />
+      <BlogLanguage lang={lang} alternateHref={alternate}>
+        <BlogPostClient initialPost={post} initialRelatedPosts={relatedPosts} />
+      </BlogLanguage>
     </>
   );
 }

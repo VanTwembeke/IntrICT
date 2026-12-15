@@ -123,21 +123,28 @@ const nl = {
   // ── Pricing ──────────────────────────────────────────────────────────────────
   pricing: {
     badge:           'Transparante tarieven',
-    heading:         'Eerlijke prijzen voor elke ondernemer',
-    subtitle:        'Geen verborgen kosten, geen kleine lettertjes. Professionele digitale ondersteuning aan een prijs die past bij jouw onderneming.',
+    heading: "Vind de aanpak die bij je past",
+    subtitle: "Van een eenmalige opdracht tot doorlopende ondersteuning. Vergelijk de opties en bekijk welke keuzes je budget bepalen.",
     tabMonthly:      'Maandelijkse ondersteuning',
     tabOneTime:      'Eenmalige diensten',
     perMonth:        '/ maand',
     oneTime:         'eenmalig',
-    popular:         'Populairste keuze',
+    popular: "Aanbevolen",
     cta:             'Aanvragen',
     contactHeading:  'Specifieke noden of project op maat?',
     contactSubtitle: 'Geen enkel pakket past perfect? We stellen een voorstel op volledig afgestemd op jouw situatie en budget.',
     contactCta:      'Neem contact op',
     vatNote:         'Alle prijzen zijn exclusief btw. Maatwerkopdrachten op offerte-basis.',
-    monthlySubtitle: 'Vaste maandelijkse uren voor een voorspelbare kost — efficiënter dan een interne IT-medewerker, flexibeler dan een groot bureau.',
-    oneTimeSubtitle: 'Gerichte diensten zonder langetermijnverbintenis — ideaal voor specifieke noden of om onze aanpak te leren kennen.',
-    trust: ['Geen verborgen kosten', 'Belgisch bedrijf', 'Persoonlijke aanpak', 'Flexibel & snel'],
+    monthlySubtitle: "Kies een vaste formule voor doorlopende ondersteuning aan je website of digitale processen.",
+    oneTimeSubtitle: "Kies een eenmalige dienst als je een duidelijk afgebakende opdracht hebt.",
+    guideIntro: "Een nieuwe website, gericht advies of regelmatige ondersteuning? Zo bouwen we je offerte op.",
+    costDrivers: "Wat bepaalt je prijs",
+    guideCta: "Bespreek je budget",
+    guide: [
+      { title: "Website of webshop", model: "Projectprijs op maat", description: "Voor een nieuwe site of een gerichte vernieuwing van je huidige website.", drivers: "Aantal pagina’s, inhoud, meertaligheid en koppelingen." },
+      { title: "AI en digitaal advies", model: "Eenmalige offerte", description: "Voor een workshop, strategisch advies of een concreet automatiseringsvraagstuk.", drivers: "Omvang van de analyse, aantal deelnemers en gewenste uitwerking." },
+      { title: "Onderhoud en groei", model: "Maandelijkse offerte", description: "Voor wie regelmatig hulp wil met updates, verbeteringen of zichtbaarheid.", drivers: "Hoeveel opvolging je nodig hebt en welk werk maandelijks is inbegrepen." },
+    ],
   },
 
   // ── Contact section (home) ────────────────────────────────────────────────────
@@ -303,7 +310,7 @@ const nl = {
       },
       {
         vraag:    'Wat kost het laten maken van een website?',
-        antwoord: 'Elke opdracht is uniek, dus ik werk altijd op maat en op offerte-basis. Voor terugkerende ondersteuning bied ik maandelijkse retainer-pakketten aan vanaf €99/maand. Na een kennismakingsgesprek ontvang je een gedetailleerde offerte zonder verborgen kosten.',
+        antwoord: "Een project op maat krijgt een offerte. De prijs hangt af van de gewenste functies, inhoud en ondersteuning. Bekijk op de homepage welke prijsformules bij je project passen.",
       },
       {
         vraag:    'Bied je ook onderhoud en support na oplevering?',

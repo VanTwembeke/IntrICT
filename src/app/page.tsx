@@ -7,6 +7,7 @@ import Process from '@/components/home/Process';
 import Pricing from '@/components/home/Pricing';
 import Contact from '@/components/home/Contact';
 import BlogPostNotification from '@/components/home/BlogPostNotification';
+import PortfolioHighlight from '@/components/home/PortfolioHighlight';
 import LatestNews from '@/components/home/LatestNews';
 import BackToTop from '@/components/common/BackToTop';
 import HomeEffects from './HomeEffects';
@@ -21,7 +22,7 @@ const SITE_URL = 'https://www.intrict.com';
 export const metadata: Metadata = {
   title: 'IntrICT — Moderne websites die werken',
   description:
-    'IntrICT bouwt snelle, toegankelijke websites en Next.js apps voor bedrijven in België en Nederland. Retainerformules vanaf €99/maand, inclusief SEO en onderhoud.',
+    'IntrICT bouwt snelle, toegankelijke websites en Next.js apps voor bedrijven in België en Nederland. Webontwikkeling, SEO en ondersteuning op maat.',
   keywords: [
     'web developer Gent',
     'website laten maken België',
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: 'IntrICT — Moderne websites die werken',
     description:
-      'Snelle, toegankelijke websites en Next.js apps voor Belgische en Nederlandse bedrijven. Retainerformules vanaf €99/maand.',
+      'Snelle, toegankelijke websites en Next.js apps voor Belgische en Nederlandse bedrijven. Webontwikkeling, SEO en ondersteuning op maat.',
     images: [{ url: `${SITE_URL}/og-image.jpg`, width: 1200, height: 630, alt: 'IntrICT — Web development studio Gent' }],
   },
   twitter: {
@@ -78,7 +79,7 @@ export default async function Home() {
     const all = (data ?? []) as Package[];
     monthlyPackages = all.filter((p) => p.billing_interval === 'monthly');
     oneTimePackages = all.filter((p) => p.billing_interval === 'one_time');
-  } catch { /* packages not accessible — section hidden */ }
+  } catch { /* packages unavailable — pricing guide is still shown */ }
 
   const sortedNl = sortBlogPostsByActivity(blogPosts);
   const sortedEn = sortBlogPostsByActivity(blogPostsEn);
@@ -101,8 +102,9 @@ export default async function Home() {
         <Header />
         <main id="main-content">
           <Hero />
-          <LatestNews postsNl={newsPostsNl} postsEn={newsPostsEn} />
           <Services />
+          <PortfolioHighlight />
+          <LatestNews postsNl={newsPostsNl} postsEn={newsPostsEn} />
           <Process />
           <Pricing monthlyPackages={monthlyPackages} oneTimePackages={oneTimePackages} />
           <BlogPostNotification post={latestPostMeta} />

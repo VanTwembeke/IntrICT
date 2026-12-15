@@ -1,163 +1,120 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useLanguage } from '@/contexts/LanguageContext';
-import Lenis from 'lenis';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { ArrowRight, CalendarDays, Globe2, LayoutDashboard } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 import Header from '@/components/common/Header';
 import Footer from '@/components/common/Footer';
 import BackToTop from '@/components/common/BackToTop';
-import { ArrowRight, Code2, Hammer, Github } from 'lucide-react';
 
-const CASES = [
-  {
-    id: 'intrict-website',
-    tags: ['Next.js', 'Supabase', 'TypeScript', 'Tailwind CSS v4'],
-    href: 'https://www.intrict.com',
-    status: 'live' as const,
+const copy = {
+  nl: {
+    label: 'Eigen project • Live',
+    title: 'IntrICT.com: van eerste bezoek tot opvolging',
+    intro: 'We bouwden onze eigen website als werkend voorbeeld van wat maatwerk kan doen: diensten uitleggen, een afspraak mogelijk maken en de opvolging op één plek houden.',
+    challenge: 'De uitdaging',
+    challengeText: 'Een bezoeker wil snel weten wat je doet en hoe die je kan bereiken. Zodra er contact is, wil je niet elke afspraak, elk bericht en elke factuur moeten terugzoeken in aparte tools.',
+    built: 'Wat we hebben gebouwd',
+    builtText: 'Een tweetalige website en een aparte omgeving voor de opvolging. Hieronder zie je hoe het publieke en private deel op elkaar aansluiten.',
+    steps: [
+      { title: 'Oriënteren', text: 'Bezoekers bekijken de diensten en lezen artikels in het Nederlands of Engels.' },
+      { title: 'Afspreken', text: 'Via de contactpagina kan een bezoeker een beschikbaar moment kiezen voor een gesprek.' },
+      { title: 'Opvolgen', text: 'Het klantendashboard bundelt berichten en facturen, apart van de publieke site.' },
+    ],
+    evidence: 'Zelf bekijken',
+    evidenceText: 'De website en de boekingspagina zijn publiek. Het klantendashboard is afgeschermd.',
+    publicSite: 'Bekijk de website',
+    booking: 'Bekijk de boekingspagina',
+    ctaTitle: 'Waar loopt jouw website vandaag vast?',
+    ctaText: 'Vertel ons waar klanten afhaken of wat je nog manueel opvolgt. Dan bekijken we welke aanpassing het meeste verschil kan maken.',
+    cta: 'Bespreek je project',
   },
-];
+  en: {
+    label: 'In-house project • Live',
+    title: 'IntrICT.com: from first visit to follow-up',
+    intro: 'We built our own website as a working example of what custom development can do: explain services, let visitors book a meeting, and keep follow-up in one place.',
+    challenge: 'The challenge',
+    challengeText: 'Visitors want to know what you do and how to reach you. Once they get in touch, you shouldn’t have to look up every appointment, message and invoice in separate tools.',
+    built: 'What we built',
+    builtText: 'A bilingual website and a separate workspace for follow-up. Here’s how the public and private sides fit together.',
+    steps: [
+      { title: 'Explore', text: 'Visitors can explore services and read articles in Dutch or English.' },
+      { title: 'Book', text: 'Visitors can choose an available time for a conversation from the contact page.' },
+      { title: 'Follow up', text: 'The client dashboard keeps messages and invoices together, separate from the public site.' },
+    ],
+    evidence: 'See it for yourself',
+    evidenceText: 'The website and booking page are public. The client dashboard is private.',
+    publicSite: 'Explore the website',
+    booking: 'See the booking page',
+    ctaTitle: 'Where is your website getting in the way?',
+    ctaText: 'Tell us where customers drop off or what you still follow up by hand. We’ll look at which change could make the biggest difference.',
+    cta: 'Discuss your project',
+  },
+};
+
+const stepIcons = [Globe2, CalendarDays, LayoutDashboard];
+const primary = 'inline-flex items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600';
 
 export default function Portfolio() {
-  const { t } = useLanguage();
-  const copy = t.portfolio;
-  useEffect(() => {
-    const lenis = new Lenis();
-    const raf = (time: number) => { lenis.raf(time); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-    return () => lenis.destroy();
-  }, []);
+  const { lang } = useLanguage();
+  const t = copy[lang];
 
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-50 via-blue-50 to-indigo-50">
-        <Header />
-
-        <main>
-        {/* Hero */}
-        <section className="relative pt-24 pb-16 overflow-hidden">
-          <div className="absolute inset-0 bg-linear-to-br from-slate-900 via-slate-800 to-slate-900" />
-          <div className="absolute inset-0 opacity-[0.03]"
-            style={{ backgroundImage: `radial-gradient(circle at 1px 1px, white 1px, transparent 0)`, backgroundSize: '32px 32px' }}
-          />
-          <div className="relative z-10 px-4 mx-auto max-w-4xl sm:px-6 lg:px-8 text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-            >
-              <span className="inline-flex items-center gap-2 px-4 py-1.5 mb-6 text-xs font-bold uppercase tracking-widest rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30">
-                <Hammer size={12} />
-                {copy.constructionBadge}
-              </span>
-              <h1 className="mb-6 text-5xl font-bold text-white md:text-6xl leading-tight">
-                {copy.workHeading}
-              </h1>
-              <p className="max-w-2xl mx-auto text-xl leading-relaxed text-slate-300">
-                {copy.workSubtitle}
-              </p>
-            </motion.div>
+      <Header />
+      <main id="main-content">
+        <section className="bg-slate-900 px-4 pb-20 pt-32 text-white sm:px-6">
+          <div className="mx-auto max-w-5xl">
+            <p className="mb-5 text-sm font-semibold text-blue-300">{t.label}</p>
+            <h1 className="max-w-3xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">{t.title}</h1>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">{t.intro}</p>
           </div>
         </section>
 
-        {/* Cases */}
-        <section className="py-20 px-4 mx-auto max-w-5xl sm:px-6 lg:px-8">
-          <div className="space-y-8">
-            {CASES.map((c, i) => (
-              <motion.div
-                key={c.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden"
-              >
-                <div className="p-8">
-                  <div className="flex items-start justify-between gap-4 mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2.5 rounded-xl bg-blue-50">
-                        <Code2 size={20} className="text-blue-600" />
-                      </div>
-                      <div>
-                        <h2 className="text-xl font-bold text-slate-900">{copy.websiteTitle}</h2>
-                        <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 text-[11px] font-bold rounded-full bg-green-100 text-green-700">
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                          {copy.liveStatus}
-                        </span>
-                      </div>
+        <div className="mx-auto max-w-5xl space-y-12 px-4 py-14 sm:px-6 sm:py-20">
+          <section aria-labelledby="case-challenge">
+            <h2 id="case-challenge" className="text-2xl font-bold text-slate-900">{t.challenge}</h2>
+            <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">{t.challengeText}</p>
+          </section>
+
+          <section aria-labelledby="case-solution">
+            <h2 id="case-solution" className="text-2xl font-bold text-slate-900">{t.built}</h2>
+            <p className="mt-3 max-w-3xl leading-relaxed text-slate-700">{t.builtText}</p>
+            <ol className="mt-6 grid gap-4 md:grid-cols-3">
+              {t.steps.map((step, index) => {
+                const Icon = stepIcons[index];
+                return (
+                  <li key={step.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <div className="mb-5 flex items-center justify-between">
+                      <Icon aria-hidden="true" size={24} className="text-blue-700" />
+                      <span aria-hidden="true" className="font-mono text-sm text-slate-500">0{index + 1}</span>
                     </div>
-                  </div>
-                  <p className="text-slate-600 leading-relaxed mb-5">{copy.websiteDescription}</p>
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {c.tags.map((tag) => (
-                      <span key={tag} className="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-600 rounded-lg">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <a
-                    href={c.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-700 transition-colors"
-                  >
-                    {copy.viewLive}
-                    <ArrowRight size={14} />
-                  </a>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+                    <h3 className="text-lg font-bold text-slate-900">{step.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-700">{step.text}</p>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
 
-          {/* GitHub link */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.15 }}
-            className="mt-8 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-slate-100">
-                <Github size={20} className="text-slate-700" />
-              </div>
-              <div>
-                <p className="font-semibold text-slate-900">{copy.githubHeading}</p>
-                <p className="text-sm text-slate-500">{copy.githubSubtitle}</p>
-              </div>
+          <section aria-labelledby="case-preview" className="rounded-2xl border border-blue-100 bg-blue-50 p-6 sm:p-8">
+            <h2 id="case-preview" className="text-2xl font-bold text-slate-900">{t.evidence}</h2>
+            <p className="mt-3 text-slate-700">{t.evidenceText}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <Link href="/" className="font-semibold text-blue-800 underline underline-offset-4">{t.publicSite}</Link>
+              <Link href="/contact?mode=appointment" className="font-semibold text-blue-800 underline underline-offset-4">{t.booking}</Link>
             </div>
-            <a
-              href="https://github.com/VanTwembeke"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white text-sm font-semibold rounded-xl hover:bg-slate-700 transition-colors shrink-0"
-            >
-              {copy.githubProfile}
-              <ArrowRight size={14} />
-            </a>
-          </motion.div>
-        </section>
+          </section>
 
-        {/* CTA */}
-        <section className="py-16 px-4 mx-auto max-w-5xl sm:px-6 lg:px-8 pb-24">
-          <div className="bg-slate-900 rounded-2xl p-8 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <section aria-labelledby="case-contact" className="flex flex-col items-start justify-between gap-6 rounded-2xl bg-slate-900 p-6 sm:p-8 md:flex-row md:items-center">
             <div>
-              <h3 className="text-xl font-bold text-white mb-1">{copy.firstClientHeading}</h3>
-              <p className="text-slate-400 text-sm leading-relaxed max-w-md">
-                {copy.firstClientBody}
-              </p>
+              <h2 id="case-contact" className="text-2xl font-bold text-white">{t.ctaTitle}</h2>
+              <p className="mt-3 max-w-xl leading-relaxed text-slate-300">{t.ctaText}</p>
             </div>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-blue-700 text-white font-semibold rounded-xl hover:bg-blue-800 transition-colors text-sm shrink-0"
-            >
-              {copy.scheduleChat}
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-        </section>
+            <Link href="/contact" className={primary}>{t.cta}<ArrowRight size={16} aria-hidden="true" /></Link>
+          </section>
+        </div>
       </main>
-
       <Footer />
       <BackToTop />
     </div>

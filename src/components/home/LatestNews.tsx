@@ -157,7 +157,7 @@ export default function LatestNews({ postsNl, postsEn }: LatestNewsProps) {
           className="mt-10 text-center"
         >
           <Link
-            href="/blog"
+            href={lang === 'en' ? '/en/blog' : '/blog'}
             className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-blue-600 border border-blue-200 rounded-xl hover:bg-blue-50 transition-colors duration-200"
           >
             {lang === 'en' ? 'View all articles' : 'Alle artikelen bekijken'}

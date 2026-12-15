@@ -9,7 +9,7 @@ interface LanguageContextValue {
   t: Translations;
 }
 
-const LanguageContext = createContext<LanguageContextValue>({
+export const LanguageContext = createContext<LanguageContextValue>({
   lang: 'nl',
   setLang: () => {},
   t: translations.nl,
@@ -27,7 +27,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Follow the selected UI language after hydration; keep the server's NL default
-  // and the existing stored-preference/article-redirect behavior unchanged.
+  // for non-blog pages. Blog pages keep their language tied to their URL.
   useEffect(() => {
     document.documentElement.lang = lang === 'en' ? 'en' : 'nl-BE';
   }, [lang]);

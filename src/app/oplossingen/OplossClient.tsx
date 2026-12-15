@@ -183,7 +183,7 @@ export default function Oplossingen() {
                 {s.ctaBoxP}
               </p>
               <a
-                href="/#contact"
+                href="/contact?mode=appointment#contact-form"
                 className="inline-flex items-center px-8 py-4 space-x-3 text-lg font-medium text-white transition-colors duration-300 bg-slate-800 rounded-xl hover:bg-slate-700"
               >
                 <span>{s.ctaBoxBtn}</span>

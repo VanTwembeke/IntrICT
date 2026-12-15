@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { sendMail } from '@/lib/mailer';
+import { BOOKING_TIME_ZONE, brusselsToday, brusselsSlotToInstant, getBookingSlots } from '@/lib/booking-time';
 
 export async function POST(request: Request) {
   const body: {
@@ -53,6 +54,20 @@ export async function POST(request: Request) {
     );
   }
 
+  const bookingDate = brusselsToday(startDate);
+  const now = new Date();
+  const currentDate = brusselsToday(now);
+  const lastDate = new Date(Date.UTC(currentDate.getUTCFullYear(), currentDate.getUTCMonth() + 4, 0));
+  const { data: hours, error: hoursError } = await supabase
+    .from('working_hours').select('*').eq('day_of_week', bookingDate.getUTCDay()).maybeSingle();
+  if (hoursError) return NextResponse.json({ error: 'Werktijden konden niet geladen worden.' }, { status: 503 });
+  if (bookingDate < currentDate || bookingDate > lastDate || !hours ||
+      !getBookingSlots(bookingDate, hours, apptType.duration_minutes, now).some(
+        (time) => brusselsSlotToInstant(bookingDate, time)?.getTime() === startDate.getTime(),
+      )) {
+    return NextResponse.json({ error: 'Dit tijdstip is niet beschikbaar. Kies een ander moment.' }, { status: 400 });
+  }
+
   // ── max_per_user check for guests (by email) ────────────────────────────────
   if (apptType.max_per_user !== null) {
     const { count } = await supabase
@@ -99,10 +114,10 @@ export async function POST(request: Request) {
 
   // ── Confirmation emails ─────────────────────────────────────────────────────
   const dateLabel = startDate.toLocaleDateString('nl-BE', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    timeZone: BOOKING_TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
   });
-  const timeLabel = startDate.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
-  const endLabel  = endsAt.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
+  const timeLabel = startDate.toLocaleTimeString('nl-BE', { timeZone: BOOKING_TIME_ZONE, hour: '2-digit', minute: '2-digit' });
+  const endLabel  = endsAt.toLocaleTimeString('nl-BE', { timeZone: BOOKING_TIME_ZONE, hour: '2-digit', minute: '2-digit' });
 
   try {
     await Promise.all([
@@ -117,7 +132,7 @@ export async function POST(request: Request) {
             <div style="background:#f8fafc;border-radius:12px;padding:20px;margin:20px 0;border:1px solid #e2e8f0">
               <p style="margin:4px 0"><strong>Type:</strong> ${apptType.name}</p>
               <p style="margin:4px 0"><strong>Datum:</strong> ${dateLabel}</p>
-              <p style="margin:4px 0"><strong>Tijdstip:</strong> ${timeLabel} – ${endLabel}</p>
+              <p style="margin:4px 0"><strong>Tijdstip:</strong> ${timeLabel} – ${endLabel} (Europe/Brussels)</p>
               ${notes ? `<p style="margin:4px 0"><strong>Jouw notitie:</strong> ${notes}</p>` : ''}
             </div>
             <p>Heb je vragen? Stuur ons een bericht via <a href="mailto:info@intrict.com">info@intrict.com</a>.</p>
@@ -137,7 +152,7 @@ export async function POST(request: Request) {
               <p style="margin:4px 0"><strong>E-mail:</strong> <a href="mailto:${guest_email}">${guest_email}</a></p>
               <p style="margin:4px 0"><strong>Type:</strong> ${apptType.name}</p>
               <p style="margin:4px 0"><strong>Datum:</strong> ${dateLabel}</p>
-              <p style="margin:4px 0"><strong>Tijdstip:</strong> ${timeLabel} – ${endLabel}</p>
+              <p style="margin:4px 0"><strong>Tijdstip:</strong> ${timeLabel} – ${endLabel} (Europe/Brussels)</p>
               ${notes ? `<p style="margin:4px 0"><strong>Notitie:</strong> ${notes}</p>` : ''}
             </div>
             <p><a href="${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://intrict.com'}/dashboard/kalender" style="background:#2563eb;color:white;padding:10px 20px;border-radius:8px;text-decoration:none">Bekijk in dashboard &rarr;</a></p>

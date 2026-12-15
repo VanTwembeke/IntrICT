@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }, new Date('2026-04-23'));
 
   // Omit lastModified for static pages without a verified content-modification date.
+  const archiveLanguages = { 'nl-BE': `${siteUrl}/blog`, en: `${siteUrl}/en/blog`, 'x-default': `${siteUrl}/blog` };
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: siteUrl,
@@ -42,8 +43,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${siteUrl}/blog`,
       lastModified: latestBlogUpdate,
-      changeFrequency: 'weekly',
-      priority: 0.8,
+      alternates: { languages: archiveLanguages },
+    },
+    {
+      url: `${siteUrl}/en/blog`,
+      lastModified: latestBlogUpdate,
+      alternates: { languages: archiveLanguages },
     },
     {
       url: `${siteUrl}/contact`,

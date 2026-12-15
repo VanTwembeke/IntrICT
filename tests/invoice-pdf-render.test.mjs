@@ -6,7 +6,7 @@ import { renderToBuffer } from '@react-pdf/renderer';
 import { InvoicePDF } from '../src/lib/invoice-pdf';
 
 const seller = {
-  name: 'Voorbeeld ICT', legal_form: 'Fictieve onderneming',
+  name: 'IntrICT', legal_form: 'Fictieve onderneming',
   address: 'Voorbeeldstraat 1', postal: '9000', city: 'Gent', country: 'België',
   vat: 'BE 0000.000.000', kbo: '0000.000.000', iban: '', bic: '',
   email: 'voorbeeld@example.test', phone: '', website: 'https://example.test',

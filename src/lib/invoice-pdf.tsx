@@ -21,58 +21,40 @@ Font.register({
   ],
 });
 
-// ─── Palette ─────────────────────────────────────────────────────────────────
-const BLUE    = '#1d4ed8';
-const BLUE_LT = '#eff6ff';
-const BLUE_BD = '#bfdbfe';
-const DARK    = '#0f172a';
-const MID     = '#64748b';
-const LIGHT   = '#94a3b8';
-const BORDER  = '#e2e8f0';
-const BG      = '#f8fafc';
-const GREEN   = '#15803d';
-const RED     = '#dc2626';
+// IntrICT print palette, from the public brand guide.
+const INK = '#2B2F43';
+const SECONDARY = '#505A70';
+const BORDER = '#CDD1DF';
+const CLOUD = '#EDF1F8';
+const MUTED = '#8891A8';
+const PAPER = '#FFFFFF';
 
 // ─── Translations ─────────────────────────────────────────────────────────────
 const T = {
   nl: {
-    tagline:         'IT-diensten & weboplossingen',
-    invoiceTitle:    'FACTUUR',
-    creditNoteTitle: 'CREDITNOTA',
+    invoiceTitle:    'Factuur',
+    creditNoteTitle: 'Creditnota',
     creditNoteRef:   'Verwijst naar factuur:',
-    clientLabel:     'KLANT',
+    clientLabel:     'Gefactureerd aan',
     sampleLabel:     'VOORBEELD • geen betalingsverzoek',
     draftLabel:      'CONCEPT • geen betalingsverzoek',
-    creditTotal:     'TOTAAL CREDITNOTA',
-    invoiceDetails:  'FACTUURGEGEVENS',
     issueDateLabel:  'Factuurdatum',
     dueDateLabel:    'Vervaldatum',
-    referenceLabel:  'Mededeling',
-    typeLabel:       'Type',
-    recurringLabel:  'Terugkerend',
-    monthly:         '(maandelijks)',
-    quarterly:       '(kwartaal)',
-    yearly:          '(jaarlijks)',
-    colDesc:         'OMSCHRIJVING',
-    colQty:          'AANTAL',
-    colPrice:        'PRIJS (EXCL.)',
-    colTotal:        'TOTAAL (EXCL.)',
+    colDesc:         'Omschrijving',
+    colQty:          'Aantal',
+    colPrice:        'Eenheidsprijs excl.',
+    colTotal:        'Bedrag excl.',
     subtotalLabel:   'Subtotaal excl. BTW',
     vatLabel:        'BTW',
-    totalDue:        'TOTAAL VERSCHULDIGD',
-    paymentTitle:    'BETALINGSINSTRUCTIES',
     beneficiary:     'Begunstigde',
     iban:            'IBAN',
-    bic:             'BIC',
     communication:   'Mededeling',
     paymentNote: (days: number, dueDate: string | null) =>
       `Gelieve te betalen ${dueDate ? `uiterlijk op ${dueDate}` : `binnen ${days} dagen na factuurdatum`}. Bij laattijdige betaling is van rechtswege en zonder ingebrekestelling een intrest van 10% per jaar verschuldigd.`,
-    notesLabel:      'OPMERKINGEN',
     termsLabel:      'Voorwaarden:',
     vatPrefix:       'BTW:',
     kboPrefix:       'KBO:',
     buildRef: (n: string) => `Factuur ${n}`,
-    docSubject:      'Factuur',
     statuses: {
       draft: 'CONCEPT', sent: 'VERZONDEN', paid: 'BETAALD',
       overdue: 'VERVALLEN', cancelled: 'GEANNULEERD',
@@ -80,43 +62,29 @@ const T = {
     dateLocale: 'nl-BE',
   },
   en: {
-    tagline:         'IT services & web solutions',
-    invoiceTitle:    'INVOICE',
-    creditNoteTitle: 'CREDIT NOTE',
+    invoiceTitle:    'Invoice',
+    creditNoteTitle: 'Credit note',
     creditNoteRef:   'Refers to invoice:',
-    clientLabel:     'CLIENT',
+    clientLabel:     'Bill to',
     sampleLabel:     'SAMPLE • not a payment request',
     draftLabel:      'DRAFT • not a payment request',
-    creditTotal:     'CREDIT NOTE TOTAL',
-    invoiceDetails:  'INVOICE DETAILS',
     issueDateLabel:  'Issue date',
     dueDateLabel:    'Due date',
-    referenceLabel:  'Reference',
-    typeLabel:       'Type',
-    recurringLabel:  'Recurring',
-    monthly:         '(monthly)',
-    quarterly:       '(quarterly)',
-    yearly:          '(yearly)',
-    colDesc:         'DESCRIPTION',
-    colQty:          'QTY',
-    colPrice:        'UNIT PRICE',
+    colDesc:         'Description',
+    colQty:          'Qty',
+    colPrice:        'Unit price excl.',
     colTotal:        'TOTAL (EXCL.)',
     subtotalLabel:   'Subtotal excl. VAT',
     vatLabel:        'VAT',
-    totalDue:        'TOTAL DUE',
-    paymentTitle:    'PAYMENT INSTRUCTIONS',
     beneficiary:     'Beneficiary',
     iban:            'IBAN',
-    bic:             'BIC',
     communication:   'Reference',
     paymentNote: (days: number, dueDate: string | null) =>
       `Please pay ${dueDate ? `by ${dueDate}` : `within ${days} days of the invoice date`}. In case of late payment, interest of 10% per year is due by operation of law without prior notice.`,
-    notesLabel:      'NOTES',
     termsLabel:      'Terms & conditions:',
     vatPrefix:       'VAT:',
     kboPrefix:       'Company nr:',
     buildRef: (n: string) => `Invoice ${n}`,
-    docSubject:      'Invoice',
     statuses: {
       draft: 'DRAFT', sent: 'SENT', paid: 'PAID',
       overdue: 'OVERDUE', cancelled: 'CANCELLED',
@@ -139,378 +107,61 @@ function fmtIban(raw: string) {
   return raw.replace(/(.{4})/g, '$1 ').trim();
 }
 
-function statusStyle(status: string): { bg: string; fg: string } {
-  switch (status) {
-    case 'paid':      return { bg: '#dcfce7', fg: GREEN };
-    case 'overdue':   return { bg: '#fee2e2', fg: RED };
-    case 'sent':      return { bg: '#dbeafe', fg: BLUE };
-    case 'cancelled': return { bg: '#f1f5f9', fg: LIGHT };
-    default:          return { bg: '#f1f5f9', fg: MID };
-  }
-}
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
 const s = StyleSheet.create({
-  page: {
-    fontFamily:        'Inter',
-    fontWeight:        400,
-    fontSize:          9,
-    color:             DARK,
-    paddingTop:        0,
-    paddingBottom:     56,
-    paddingHorizontal: 0,
-    lineHeight:        1.5,
-    backgroundColor:   '#ffffff',
-  },
-
-  // ── Accent bar ──
-  accentBar: {
-    height:          4,
-    backgroundColor: BLUE,
-    width:           '100%',
-  },
-
-  // ── Inner page padding wrapper ──
-  inner: {
-    paddingHorizontal: 44,
-    paddingTop:        32,
-  },
-
-  // ── Header ──
-  header: {
-    flexDirection:  'row',
-    justifyContent: 'space-between',
-    alignItems:     'flex-start',
-    marginBottom:   28,
-  },
-  logoRow: {
-    flexDirection: 'row',
-    alignItems:    'flex-start',
-    gap:           10,
-  },
-  logoImage: {
-    width:  28,
-    height: 28,
-    marginTop: 2,
-  },
-  companyName: {
-    fontSize:      22,
-    fontWeight:    700,
-    color:         BLUE,
-    letterSpacing: 0.5,
-    lineHeight:    1.1,
-  },
-  companyTagline: {
-    fontSize:  8,
-    color:     MID,
-    marginTop: 3,
-    fontWeight: 400,
-  },
-  headerRight: {
-    alignItems: 'flex-end',
-  },
-  invoiceTitle: {
-    fontSize:      26,
-    fontWeight:    700,
-    color:         DARK,
-    letterSpacing: 2,
-    lineHeight:    1,
-  },
-  invoiceNumber: {
-    fontSize:      11,
-    fontWeight:    600,
-    color:         BLUE,
-    marginTop:     5,
-    letterSpacing: 0.3,
-  },
-  statusBadge: {
-    marginTop:         7,
-    paddingHorizontal: 10,
-    paddingVertical:   4,
-    borderRadius:      20,
-    alignSelf:         'flex-end',
-  },
-  statusText: {
-    fontSize:   7.5,
-    fontWeight: 700,
-    letterSpacing: 0.3,
-  },
-
-  // ── Divider ──
-  divider: {
-    borderBottom:  `1.5 solid ${BORDER}`,
-    marginBottom:  24,
-  },
-
-  // ── Info row ──
-  infoRow: {
-    flexDirection: 'row',
-    gap:           16,
-    marginBottom:  24,
-  },
-  infoCol: {
-    flex: 1,
-  },
-  infoSectionLabel: {
-    fontSize:      7,
-    fontWeight:    700,
-    color:         BLUE,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-    marginBottom:  8,
-    paddingBottom: 4,
-    borderBottom:  `1 solid ${BLUE_BD}`,
-  },
-  infoName: {
-    fontSize:   10,
-    fontWeight: 700,
-    color:      DARK,
-    marginBottom: 1,
-  },
-  infoLine: {
-    fontSize:   8,
-    color:      MID,
-    fontWeight: 400,
-    marginBottom: 1.5,
-  },
-
-  // Dates table inside infoCol
-  dateRow: {
-    flexDirection: 'row',
-    marginBottom:  5,
-    alignItems:    'flex-start',
-  },
-  dateLabel: {
-    fontSize:  8,
-    color:     MID,
-    width:     90,
-    fontWeight: 400,
-  },
-  dateValue: {
-    fontSize:   8,
-    fontWeight: 600,
-    color:      DARK,
-    flex:       1,
-  },
-  dateValueRed: {
-    fontSize:   8,
-    fontWeight: 600,
-    color:      RED,
-    flex:       1,
-  },
-  recurringBadge: {
-    backgroundColor: '#f3e8ff',
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: 10,
-    alignSelf: 'flex-start',
-    marginTop: 4,
-  },
-  recurringText: {
-    fontSize: 7,
-    color: '#7c3aed',
-    fontWeight: 600,
-  },
-
-  // ── Items table ──
-  table: {
-    marginBottom: 14,
-    borderRadius: 6,
-    overflow: 'hidden',
-    border: `1 solid ${BORDER}`,
-  },
-  tableHeader: {
-    flexDirection:     'row',
-    backgroundColor:   DARK,
-    paddingVertical:   8,
-    paddingHorizontal: 12,
-  },
-  tableRow: {
-    flexDirection:     'row',
-    paddingVertical:   7,
-    paddingHorizontal: 12,
-    borderBottom:      `1 solid ${BORDER}`,
-    backgroundColor:   '#ffffff',
-  },
-  tableRowAlt: {
-    flexDirection:     'row',
-    paddingVertical:   7,
-    paddingHorizontal: 12,
-    borderBottom:      `1 solid ${BORDER}`,
-    backgroundColor:   BG,
-  },
-
-  cellDesc:  { flex: 5, fontWeight: 400 },
-  cellDescText:  { fontSize: 8.5, color: DARK },
-  cellDescNotes: { fontSize: 7.5, color: MID, marginTop: 1.5 },
-  cellQty:   { flex: 1, fontSize: 8.5, color: MID,  textAlign: 'center', fontWeight: 400 },
-  cellPrice: { flex: 2, fontSize: 8.5, color: MID,  textAlign: 'right',  fontWeight: 400 },
-  cellTotal: { flex: 2, fontSize: 8.5, color: DARK, textAlign: 'right',  fontWeight: 600 },
-
-  cellDescH:  { flex: 5, fontSize: 7,   color: '#ffffff', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 },
-  cellQtyH:   { flex: 1, fontSize: 7,   color: '#94a3b8', textAlign: 'center', fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 },
-  cellPriceH: { flex: 2, fontSize: 7,   color: '#94a3b8', textAlign: 'right',  fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 },
-  cellTotalH: { flex: 2, fontSize: 7,   color: '#94a3b8', textAlign: 'right',  fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5 },
-
-  // ── Totals ──
-  totalsWrapper: {
-    flexDirection:  'row',
-    justifyContent: 'flex-end',
-    marginBottom:   16,
-  },
-  totalsBlock: {
-    width: 240,
-  },
-  totalLine: {
-    flexDirection:   'row',
-    justifyContent:  'space-between',
-    alignItems:      'center',
-    paddingVertical: 4,
-    borderBottom:    `1 solid ${BORDER}`,
-  },
-  totalLabel: {
-    fontSize: 8,
-    color:    MID,
-    fontWeight: 400,
-  },
-  totalValue: {
-    fontSize:   8,
-    fontWeight: 600,
-    color:      DARK,
-  },
-  totalGrand: {
-    flexDirection:     'row',
-    justifyContent:    'space-between',
-    alignItems:        'center',
-    paddingVertical:   8,
-    paddingHorizontal: 12,
-    backgroundColor:   DARK,
-    borderRadius:      6,
-    marginTop:         6,
-  },
-  totalGrandLabel: {
-    fontSize:      8.5,
-    fontWeight:    700,
-    color:         '#ffffff',
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-  },
-  totalGrandValue: {
-    fontSize:   12,
-    fontWeight: 700,
-    color:      '#ffffff',
-  },
-
-  // ── Payment box ──
-  paymentBox: {
-    marginTop:        0,
-    padding:          14,
-    backgroundColor:  BLUE_LT,
-    border:           `1 solid ${BLUE_BD}`,
-    borderRadius:     6,
-    marginBottom:     14,
-  },
-  paymentTitle: {
-    fontSize:      7,
-    fontWeight:    700,
-    color:         BLUE,
-    marginBottom:  10,
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  paymentGrid: {
-    flexDirection: 'row',
-    flexWrap:      'wrap',
-    marginBottom:  8,
-  },
-  paymentItem: {
-    width:         '50%',
-    flexDirection: 'row',
-    marginBottom:  5,
-  },
-  paymentLabel: {
-    fontSize:  7.5,
-    color:     MID,
-    width:     72,
-    fontWeight: 400,
-  },
-  paymentValue: {
-    fontSize:   7.5,
-    fontWeight: 600,
-    color:      DARK,
-    flex:       1,
-  },
-  paymentNote: {
-    fontSize:   7,
-    color:      MID,
-    lineHeight: 1.5,
-    fontWeight: 400,
-    marginTop:  4,
-    paddingTop: 8,
-    borderTop:  `1 solid ${BLUE_BD}`,
-  },
-
-  // ── Notes ──
-  notesBox: {
-    padding:          10,
-    backgroundColor:  BG,
-    border:           `1 solid ${BORDER}`,
-    borderRadius:     6,
-    marginBottom:     14,
-  },
-  notesLabel: {
-    fontSize:      7,
-    fontWeight:    700,
-    color:         LIGHT,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginBottom:  4,
-  },
-  notesText: {
-    fontSize:  8,
-    color:     MID,
-    fontWeight: 400,
-  },
-
-  sampleBanner: {
-    color:             DARK,
-    backgroundColor:   BLUE_LT,
-    fontSize:          11,
-    fontWeight:        700,
-    padding:           8,
-    marginBottom:      18,
-    textAlign:         'center',
-    borderRadius:      5,
-  },
-
-  // ── Footer ──
-  footer: {
-    position:          'absolute',
-    bottom:            15,
-    left:              44,
-    right:             44,
-    height:            27,
-    borderTop:         `1 solid ${BORDER}`,
-    flexDirection:     'row',
-    justifyContent:    'space-between',
-    alignItems:        'center',
-  },
-  footerLeft: {
-    fontSize:  7,
-    color:     MID,
-    fontWeight: 400,
-  },
-  footerLink: {
-    fontSize:  7,
-    color:     BLUE,
-    fontWeight: 400,
-  },
+  page: { fontFamily: 'Inter', fontSize: 9.5, color: INK, paddingTop: 40, paddingBottom: 57, paddingHorizontal: 49, lineHeight: 1.4, backgroundColor: PAPER },
+  brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 17, borderBottomWidth: 1, borderBottomColor: INK },
+  brand: { flexDirection: 'row', alignItems: 'center', flexGrow: 1, gap: 7 },
+  logo: { width: 47, height: 22, objectFit: 'contain', marginLeft: -9 },
+  wordmark: { fontSize: 16, lineHeight: 1.1, fontWeight: 700, letterSpacing: -0.5 },
+  web: { fontSize: 9, color: SECONDARY, textDecoration: 'none' },
+  flag: { maxWidth: '60%', color: SECONDARY, fontSize: 8, fontWeight: 600, textAlign: 'right' },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 33, marginBottom: 25, gap: 22 },
+  titleBlock: { flex: 1 },
+  title: { fontSize: 37, fontWeight: 700, letterSpacing: -1.6, lineHeight: 1.02 },
+  reference: { color: SECONDARY, fontSize: 11, marginTop: 8, fontWeight: 600 },
+  dates: { width: 179, paddingBottom: 1 },
+  dateLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginTop: 5, gap: 8 },
+  dateLabel: { color: SECONDARY, fontSize: 8.5, flexGrow: 1 },
+  dateValue: { fontSize: 9.2, fontWeight: 600, textAlign: 'right', maxWidth: '61%' },
+  overdue: { color: '#A22F38' },
+  partyRow: { flexDirection: 'row', gap: 27, marginBottom: 28, paddingTop: 16, borderTopWidth: 1, borderTopColor: BORDER },
+  party: { width: '50%', flexShrink: 1 },
+  kicker: { fontSize: 8.2, fontWeight: 600, letterSpacing: 0.6, color: SECONDARY, marginBottom: 6 },
+  partyName: { fontSize: 12, fontWeight: 700, marginBottom: 3 },
+  partyLine: { fontSize: 9, color: SECONDARY, marginBottom: 1.5 },
+  status: { fontSize: 8, fontWeight: 700, marginTop: 7, color: SECONDARY },
+  table: { marginBottom: 17 },
+  tableHead: { flexDirection: 'row', paddingHorizontal: 11, paddingVertical: 9, backgroundColor: CLOUD },
+  tableRow: { flexDirection: 'row', paddingHorizontal: 11, paddingTop: 10, paddingBottom: 11, borderBottomWidth: 0.6, borderBottomColor: BORDER },
+  desc: { flex: 5, paddingRight: 10 },
+  quantity: { flex: 0.9, textAlign: 'center' },
+  unit: { flex: 2, textAlign: 'right', paddingRight: 7 },
+  lineTotal: { flex: 2, textAlign: 'right' },
+  headText: { fontSize: 8.3, fontWeight: 700, color: INK },
+  itemText: { fontSize: 9.4, fontWeight: 600 },
+  itemNote: { fontSize: 8.4, color: SECONDARY, marginTop: 2 },
+  numeric: { fontSize: 9.4, color: SECONDARY },
+  numericTotal: { fontSize: 9.4, fontWeight: 700 },
+  totalsWrap: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: 23 },
+  totals: { width: 230 },
+  sumLine: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 3, paddingVertical: 4, gap: 7 },
+  sumLabel: { fontSize: 9, color: SECONDARY },
+  sumAmount: { fontSize: 9.3, fontWeight: 600 },
+  grand: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 7, paddingVertical: 11, paddingHorizontal: 13, backgroundColor: INK, color: PAPER, borderRadius: 2, gap: 7 },
+  grandLabel: { fontSize: 9.5, fontWeight: 600, flexShrink: 1 },
+  grandAmount: { fontSize: 20, fontWeight: 700, letterSpacing: -0.55 },
+  payment: { borderLeftWidth: 2, borderLeftColor: MUTED, paddingLeft: 12, marginBottom: 19 },
+  paymentRow: { flexDirection: 'row', gap: 20, marginBottom: 4 },
+  paymentPart: { flex: 1 },
+  paymentValue: { fontSize: 9.3, fontWeight: 600, marginBottom: 5 },
+  note: { fontSize: 8.3, lineHeight: 1.45, color: SECONDARY, marginBottom: 7 },
+  notes: { borderTopWidth: 0.7, borderTopColor: BORDER, paddingTop: 9, marginBottom: 10 },
+  footer: { position: 'absolute', bottom: 17, left: 49, right: 49, height: 25, borderTopWidth: 0.7, borderTopColor: BORDER, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  footerText: { fontSize: 7.6, color: SECONDARY, textDecoration: 'none' },
+  footerRef: { fontSize: 7.6, color: SECONDARY, textAlign: 'right' },
 });
 
-// ─── Logo path ────────────────────────────────────────────────────────────────
-const LOGO_PATH = path.join(process.cwd(), 'public', 'brand', 'icon_light_v2.png');
-
-// ─── PDF Document ─────────────────────────────────────────────────────────────
+const LOGO_PATH = path.join(process.cwd(), 'public', 'brand', 'sticker_dark.png');
 
 export function InvoicePDF({
   invoice, seller = COMPANY, linkedInvoiceNumber = null, sample = false,
@@ -520,217 +171,163 @@ export function InvoicePDF({
   linkedInvoiceNumber?: string | null;
   sample?: boolean;
 }) {
-  const lang        = invoice.language === 'en' ? 'en' : 'nl';
-  const t           = T[lang];
-  const locale      = t.dateLocale;
+  const lang = invoice.language === 'en' ? 'en' : 'nl';
+  const t = T[lang];
+  const locale = t.dateLocale;
   const isCreditNote = invoice.type === 'credit_note';
-
-  const items    = invoice.items ?? [];
-  const subtotal = invoice.subtotal ?? 0;
-  const vatAmt   = invoice.vat_amount ?? 0;
-  const total    = invoice.total ?? 0;
-  const vatRate  = invoice.vat_rate ?? 21;
-
-  const issueDate = invoice.issue_date ?? invoice.created_at;
-  const dueDate   = invoice.due_date;
-  const showPayment = !sample && !isCreditNote && (invoice.status === 'sent' || invoice.status === 'overdue') && total > 0;
-  const documentTitle = isCreditNote ? t.creditNoteTitle : t.invoiceTitle;
-  const banner = sample ? t.sampleLabel : invoice.status === 'draft' ? t.draftLabel : null;
-
-  const sc       = statusStyle(invoice.status);
+  const isDraft = invoice.status === 'draft';
   const isOverdue = invoice.status === 'overdue';
+  const isPaid = invoice.status === 'paid';
+  const isCancelled = invoice.status === 'cancelled';
+  const total = invoice.total ?? 0;
+  const dueDate = invoice.due_date;
+  const formattedDueDate = dueDate ? fmtDate(dueDate, locale) : null;
+  const documentTitle = isCreditNote ? t.creditNoteTitle : t.invoiceTitle;
+  const banner = sample ? t.sampleLabel : isDraft ? t.draftLabel : null;
+  const showPayment = !sample && !isCreditNote && (invoice.status === 'sent' || isOverdue) && total > 0;
+  const ref = t.buildRef(invoice.invoice_number);
+  const titleRef = isDraft ? documentTitle : `${documentTitle} · ${invoice.invoice_number}`;
+  const totalLabel = isCreditNote ? (lang === 'en' ? 'Credit total' : 'Totaal creditnota')
+    : showPayment ? (lang === 'en' ? 'Amount due' : 'Te betalen') : (lang === 'en' ? 'Total' : 'Totaal');
 
-  const clientName    = invoice.profile?.full_name    ?? invoice.guest_name     ?? invoice.profile?.email ?? invoice.guest_email ?? '—';
-  const clientCompany = invoice.profile?.company      ?? invoice.guest_company  ?? null;
-  const clientVat     = invoice.profile?.vat_number   ?? invoice.guest_vat_number ?? null;
-  const clientEmail   = invoice.profile?.email        ?? invoice.guest_email    ?? null;
-  const hasAddr       = !!(invoice.profile?.address ?? invoice.guest_address);
-  const clientAddr    = hasAddr
-    ? `${invoice.profile?.address ?? invoice.guest_address}, ${invoice.profile?.postal_code ?? invoice.guest_postal_code ?? ''} ${invoice.profile?.city ?? invoice.guest_city ?? ''}`.trim()
-    : null;
-
-  const ref           = t.buildRef(invoice.invoice_number);
-  const statusLabel   = t.statuses[invoice.status as keyof typeof t.statuses] ?? invoice.status.toUpperCase();
+  const profile = invoice.profile;
+  const clientName = profile?.full_name || invoice.guest_name;
+  const clientCompany = profile?.company || invoice.guest_company;
+  const clientVat = profile?.vat_number || invoice.guest_vat_number;
+  const clientEmail = profile?.email || invoice.guest_email;
+  const clientStreet = profile?.address || invoice.guest_address;
+  const clientCity = [profile?.postal_code || invoice.guest_postal_code, profile?.city || invoice.guest_city].filter(Boolean).join(' ');
+  const primaryClient = clientCompany || clientName || clientEmail || '—';
+  const website = seller.website.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
   return (
-    <Document
-      title={banner ?? `${documentTitle} ${invoice.invoice_number}`}
-      author={seller.name}
-      subject={documentTitle}
-      creator={seller.name}
-    >
+    <Document title={banner ?? titleRef} author={seller.name} subject={documentTitle} creator={seller.name}>
       <Page size="A4" style={s.page}>
-
-        {/* ── Blue accent bar ── */}
-        <View style={s.accentBar} />
-
-        <View style={s.inner}>
-          {banner && <Text style={s.sampleBanner}>{banner}</Text>}
-
-          {/* ── Header: logo/name LEFT — title/number/status RIGHT ── */}
-          <View style={s.header} wrap={false}>
-            <View style={s.logoRow}>
-              {/* eslint-disable-next-line jsx-a11y/alt-text */}
-              <Image src={LOGO_PATH} style={s.logoImage} />
-              <View>
-                <Text style={s.companyName}>{seller.name}</Text>
-                <Text style={s.companyTagline}>{t.tagline}</Text>
-                <Text style={[s.infoLine, { marginTop: 6 }]}>{seller.address}</Text>
-                <Text style={s.infoLine}>{seller.postal} {seller.city} · {seller.country}</Text>
-                <Text style={s.infoLine}>{t.vatPrefix} {seller.vat} · {t.kboPrefix} {seller.kbo}</Text>
-              </View>
-            </View>
-
-            <View style={s.headerRight}>
-              <Text style={s.invoiceTitle}>{documentTitle}</Text>
-              {invoice.status !== 'draft' && <Text style={s.invoiceNumber}>{invoice.invoice_number}</Text>}
-              {isCreditNote && linkedInvoiceNumber && (
-                <Text style={{ fontSize: 7, color: '#92400e', marginTop: 3, fontWeight: 400 }}>
-                  {t.creditNoteRef} {linkedInvoiceNumber}
-                </Text>
-              )}
-              {!sample && <View style={[s.statusBadge, { backgroundColor: sc.bg }]}>
-                <Text style={[s.statusText, { color: sc.fg }]}>{statusLabel}</Text>
-              </View>}
-            </View>
+        <View style={s.brandRow} wrap={false}>
+          <View style={s.brand}>
+            {/* eslint-disable-next-line jsx-a11y/alt-text */}
+            <Image src={LOGO_PATH} style={s.logo} />
+            <Text style={s.wordmark}>{seller.name}</Text>
           </View>
+          {banner ? <Text style={s.flag}>{banner}</Text> : <Link src={seller.website} style={s.web}>{website}</Link>}
+        </View>
 
-          {/* ── Divider ── */}
-          <View style={s.divider} />
-
-          {/* ── Info row: dates LEFT — client RIGHT ── */}
-          <View style={s.infoRow} wrap={false}>
-            {/* Dates */}
-            <View style={s.infoCol}>
-              <Text style={s.infoSectionLabel}>{t.invoiceDetails}</Text>
-              <View style={s.dateRow}>
-                <Text style={s.dateLabel}>{t.issueDateLabel}</Text>
-                <Text style={s.dateValue}>{fmtDate(issueDate, locale)}</Text>
-              </View>
-              {!isCreditNote && <View style={s.dateRow}>
+        <View style={s.titleRow} wrap={false}>
+          <View style={s.titleBlock}>
+            <Text style={s.title}>{documentTitle}</Text>
+            {!isDraft && <Text style={s.reference}>{invoice.invoice_number}</Text>}
+            {isCreditNote && linkedInvoiceNumber && (
+              <Text style={s.partyLine}>{t.creditNoteRef} {linkedInvoiceNumber}</Text>
+            )}
+            {!sample && (isPaid || isOverdue || isCancelled) && (
+              <Text style={[s.status, ...(isOverdue ? [s.overdue] : [])]}>{t.statuses[invoice.status]}</Text>
+            )}
+          </View>
+          <View style={s.dates}>
+            <View style={s.dateLine}>
+              <Text style={s.dateLabel}>{t.issueDateLabel}</Text>
+              <Text style={s.dateValue}>{fmtDate(invoice.issue_date ?? invoice.created_at, locale)}</Text>
+            </View>
+            {!isCreditNote && (
+              <View style={s.dateLine}>
                 <Text style={s.dateLabel}>{t.dueDateLabel}</Text>
-                <Text style={isOverdue ? s.dateValueRed : s.dateValue}>
-                  {dueDate
-                    ? fmtDate(dueDate, locale)
-                    : `${seller.payment_days} ${lang === 'en' ? 'days after invoice date' : 'dagen na factuurdatum'}`}
+                <Text style={[s.dateValue, ...(isOverdue ? [s.overdue] : [])]}>
+                  {formattedDueDate ?? `${seller.payment_days} ${lang === 'en' ? 'days after issue' : 'dagen na factuurdatum'}`}
                 </Text>
-              </View>}
-              {!isCreditNote && invoice.status !== 'draft' && <View style={s.dateRow}>
-                <Text style={s.dateLabel}>{t.referenceLabel}</Text>
-                <Text style={s.dateValue}>{ref}</Text>
-              </View>}
-              {invoice.is_recurring && (
-                <View style={s.recurringBadge}>
-                  <Text style={s.recurringText}>
-                    {t.recurringLabel}{' '}
-                    {invoice.recurring_interval === 'monthly'   ? t.monthly
-                      : invoice.recurring_interval === 'quarterly' ? t.quarterly
-                      : t.yearly}
-                  </Text>
-                </View>
-              )}
-            </View>
+              </View>
+            )}
+          </View>
+        </View>
 
-            {/* Client */}
-            <View style={s.infoCol}>
-              <Text style={s.infoSectionLabel}>{t.clientLabel}</Text>
-              {clientCompany && <Text style={s.infoName}>{clientCompany}</Text>}
-              <Text style={clientCompany ? s.infoLine : s.infoName}>{clientName}</Text>
-              {clientAddr   && <Text style={s.infoLine}>{clientAddr}</Text>}
-              {clientVat    && <Text style={s.infoLine}>{t.vatPrefix} {clientVat}</Text>}
-              {clientEmail  && <Text style={s.infoLine}>{clientEmail}</Text>}
+        <View style={s.partyRow} wrap={false}>
+          <View style={s.party}>
+            <Text style={s.kicker}>{t.clientLabel}</Text>
+            <Text style={s.partyName}>{primaryClient}</Text>
+            {clientCompany && clientName && <Text style={s.partyLine}>{clientName}</Text>}
+            {clientStreet && <Text style={s.partyLine}>{clientStreet}</Text>}
+            {clientCity && <Text style={s.partyLine}>{clientCity}</Text>}
+            {clientVat && <Text style={s.partyLine}>{t.vatPrefix} {clientVat}</Text>}
+            {clientEmail && clientEmail !== primaryClient && <Text style={s.partyLine}>{clientEmail}</Text>}
+          </View>
+          <View style={s.party}>
+            <Text style={s.kicker}>{lang === 'en' ? 'Issued by' : 'Uitgereikt door'}</Text>
+            <Text style={s.partyName}>{seller.name}</Text>
+            <Text style={s.partyLine}>{seller.address}</Text>
+            <Text style={s.partyLine}>{seller.postal} {seller.city} · {seller.country}</Text>
+            {seller.vat && <Text style={s.partyLine}>{t.vatPrefix} {seller.vat}</Text>}
+            {seller.kbo && <Text style={s.partyLine}>{t.kboPrefix} {seller.kbo}</Text>}
+          </View>
+        </View>
+
+        <View style={s.table}>
+          <View style={s.tableHead} wrap={false} minPresenceAhead={28}>
+            <Text style={[s.desc, s.headText]}>{t.colDesc}</Text>
+            <Text style={[s.quantity, s.headText]}>{t.colQty}</Text>
+            <Text style={[s.unit, s.headText]}>{t.colPrice}</Text>
+            <Text style={[s.lineTotal, s.headText]}>{t.colTotal}</Text>
+          </View>
+          {(invoice.items ?? []).map((item) => (
+            <View key={item.id} style={s.tableRow} wrap={false}>
+              <View style={s.desc}>
+                <Text style={s.itemText}>{item.description}</Text>
+                {item.notes && <Text style={s.itemNote}>{item.notes}</Text>}
+              </View>
+              <Text style={[s.quantity, s.numeric]}>{item.quantity}</Text>
+              <Text style={[s.unit, s.numeric]}>{fmtEur(item.unit_price, locale)}</Text>
+              <Text style={[s.lineTotal, s.numericTotal]}>{fmtEur(item.total ?? item.quantity * item.unit_price, locale)}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={s.totalsWrap} wrap={false}>
+          <View style={s.totals}>
+            <View style={s.sumLine}>
+              <Text style={s.sumLabel}>{t.subtotalLabel}</Text>
+              <Text style={s.sumAmount}>{fmtEur(invoice.subtotal ?? 0, locale)}</Text>
+            </View>
+            <View style={s.sumLine}>
+              <Text style={s.sumLabel}>{t.vatLabel} {invoice.vat_rate ?? 21}%</Text>
+              <Text style={s.sumAmount}>{fmtEur(invoice.vat_amount ?? 0, locale)}</Text>
+            </View>
+            <View style={s.grand}>
+              <Text style={s.grandLabel}>{totalLabel}</Text>
+              <Text style={s.grandAmount}>{fmtEur(total, locale)}</Text>
             </View>
           </View>
+        </View>
 
-          {/* ── Items table ── */}
-          <View style={s.table}>
-            <View style={s.tableHeader} wrap={false} minPresenceAhead={28}>
-              <Text style={s.cellDescH}>{t.colDesc}</Text>
-              <Text style={s.cellQtyH}>{t.colQty}</Text>
-              <Text style={s.cellPriceH}>{t.colPrice}</Text>
-              <Text style={s.cellTotalH}>{t.colTotal}</Text>
-            </View>
-
-            {items.map((item, i) => (
-              <View key={item.id} style={i % 2 === 0 ? s.tableRow : s.tableRowAlt} wrap={false}>
-                <View style={s.cellDesc}>
-                  <Text style={s.cellDescText}>{item.description}</Text>
-                  {item.notes && <Text style={s.cellDescNotes}>{item.notes}</Text>}
-                </View>
-                <Text style={s.cellQty}>{item.quantity}</Text>
-                <Text style={s.cellPrice}>{fmtEur(item.unit_price, locale)}</Text>
-                <Text style={s.cellTotal}>{fmtEur(item.total ?? item.quantity * item.unit_price, locale)}</Text>
-              </View>
-            ))}
-          </View>
-
-          {/* ── Totals ── */}
-          <View style={s.totalsWrapper} wrap={false}>
-            <View style={s.totalsBlock}>
-              <View style={s.totalLine}>
-                <Text style={s.totalLabel}>{t.subtotalLabel}</Text>
-                <Text style={s.totalValue}>{fmtEur(subtotal, locale)}</Text>
-              </View>
-              <View style={s.totalLine}>
-                <Text style={s.totalLabel}>{t.vatLabel} {vatRate}%</Text>
-                <Text style={s.totalValue}>{fmtEur(vatAmt, locale)}</Text>
-              </View>
-              <View style={s.totalGrand}>
-                <Text style={s.totalGrandLabel}>{sample ? (lang === 'en' ? 'TOTAL' : 'TOTAAL') : isCreditNote ? t.creditTotal : t.totalDue}</Text>
-                <Text style={s.totalGrandValue}>{fmtEur(total, locale)}</Text>
-              </View>
-            </View>
-          </View>
-
-          {/* ── Payment instructions ── */}
-          {showPayment && <View style={s.paymentBox} wrap={false}>
-            <Text style={s.paymentTitle}>{t.paymentTitle}</Text>
-            <View style={s.paymentGrid}>
-              <View style={s.paymentItem}>
-                <Text style={s.paymentLabel}>{t.beneficiary}</Text>
+        {showPayment && (
+          <View style={s.payment} wrap={false}>
+            <Text style={s.kicker}>{lang === 'en' ? 'Payment details' : 'Betalingsgegevens'}</Text>
+            <View style={s.paymentRow}>
+              <View style={s.paymentPart}>
+                <Text style={s.partyLine}>{t.beneficiary}</Text>
                 <Text style={s.paymentValue}>{seller.name} {seller.legal_form}</Text>
+                <Text style={s.partyLine}>{t.iban}{seller.bic ? ' / BIC' : ''}</Text>
+                <Text style={s.paymentValue}>{fmtIban(seller.iban)}{seller.bic ? ` · ${seller.bic}` : ''}</Text>
               </View>
-              <View style={s.paymentItem}>
-                <Text style={s.paymentLabel}>{t.iban}</Text>
-                <Text style={s.paymentValue}>{fmtIban(seller.iban)}</Text>
-              </View>
-              <View style={s.paymentItem}>
-                <Text style={s.paymentLabel}>{t.bic}</Text>
-                <Text style={s.paymentValue}>{seller.bic}</Text>
-              </View>
-              <View style={s.paymentItem}>
-                <Text style={s.paymentLabel}>{t.communication}</Text>
+              <View style={s.paymentPart}>
+                <Text style={s.partyLine}>{t.communication}</Text>
                 <Text style={s.paymentValue}>{ref}</Text>
+                {formattedDueDate && <Text style={s.partyLine}>{t.dueDateLabel}: {formattedDueDate}</Text>}
               </View>
             </View>
-            <Text style={s.paymentNote}>
-              {t.paymentNote(
-                seller.payment_days,
-                dueDate ? fmtDate(dueDate, locale) : null,
-              )}
-            </Text>
-          </View>}
+            <Text style={s.note}>{t.paymentNote(seller.payment_days, formattedDueDate)}</Text>
+          </View>
+        )}
 
-          {/* ── Notes ── */}
-          {invoice.notes && (
-            <View style={s.notesBox}>
-              <Text style={s.notesLabel}>{t.notesLabel}</Text>
-              <Text style={s.notesText}>{invoice.notes}</Text>
-            </View>
-          )}
+        {invoice.notes && (
+          <View style={s.notes}>
+            <Text style={s.kicker} minPresenceAhead={16}>{lang === 'en' ? 'Notes' : 'Opmerkingen'}</Text>
+            <Text style={s.note}>{invoice.notes}</Text>
+          </View>
+        )}
 
-        </View>
-
-        {/* ── Footer (every page) — company details only here ── */}
         <View style={s.footer} fixed>
-          <Text style={s.footerLeft}>
-            {`${seller.name} · ${seller.legal_form} · ${seller.email}`}
-          </Text>
-          {sample
-            ? <Text style={s.footerLeft}>{invoice.invoice_number}</Text>
-            : <Link src={seller.terms_url} style={s.footerLink}>{t.termsLabel.replace(/:$/, '')}</Link>}
+          <Text style={s.footerText}>{[seller.name, seller.legal_form, seller.email].filter(Boolean).join(' · ')}</Text>
+          {!sample && <Link src={seller.terms_url} style={s.footerText}>{t.termsLabel.replace(/:$/, '')}</Link>}
+          {!isDraft && <Text style={s.footerRef}>{invoice.invoice_number}</Text>}
         </View>
-
       </Page>
     </Document>
   );

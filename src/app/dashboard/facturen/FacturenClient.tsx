@@ -48,7 +48,10 @@ export default function FacturenClient({ initialInvoices }: { initialInvoices: I
       inv.invoice_number?.toLowerCase().includes(q) ||
       inv.profile?.full_name?.toLowerCase().includes(q) ||
       inv.profile?.email?.toLowerCase().includes(q) ||
-      inv.profile?.company?.toLowerCase().includes(q);
+      inv.profile?.company?.toLowerCase().includes(q) ||
+      inv.guest_name?.toLowerCase().includes(q) ||
+      inv.guest_email?.toLowerCase().includes(q) ||
+      inv.guest_company?.toLowerCase().includes(q);
   });
 
   // Summary stats
@@ -179,8 +182,8 @@ export default function FacturenClient({ initialInvoices }: { initialInvoices: I
                     )}
                   </td>
                   <td className="px-5 py-3.5 hidden md:table-cell">
-                    <p className="text-slate-700 font-medium">{inv.profile?.full_name ?? inv.profile?.email ?? '—'}</p>
-                    {inv.profile?.company && <p className="text-xs text-slate-400">{inv.profile.company}</p>}
+                    <p className="text-slate-700 font-medium">{inv.profile?.full_name ?? inv.guest_name ?? inv.profile?.email ?? inv.guest_email ?? inv.guest_company ?? '—'}</p>
+                    {(inv.profile?.company || (inv.guest_company && (inv.guest_name || inv.guest_email))) && <p className="text-xs text-slate-400">{inv.profile?.company ?? inv.guest_company}</p>}
                   </td>
                   <td className="px-5 py-3.5">
                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${cfg.badge}`}>

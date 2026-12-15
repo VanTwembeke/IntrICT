@@ -1,5 +1,6 @@
 export const runtime = 'nodejs';
 
+import { validateStandaloneInvoice } from '@/lib/standalone-invoice';
 import { NextResponse } from 'next/server';
 import { nextRecurringDate } from '@/lib/invoice-recurrence';
 import React from 'react';
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
 
   const body = await request.json();
   const {
+    standalone_guest = false,
     profile_id,
     dossier_id,
     guest_name,
@@ -78,11 +80,27 @@ export async function POST(request: Request) {
     linked_invoice_id = null,
   } = body;
 
-  const isGuestInvoice = !profile_id;
-  if (isGuestInvoice && !dossier_id && !guest_email && !guest_name) {
-    return NextResponse.json({ error: 'Klantgegevens zijn verplicht (naam of e-mail).' }, { status: 400 });
+  if (standalone_guest === true) {
+    const validationError = validateStandaloneInvoice(body);
+    if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
+    if (status !== 'draft' || send_email !== false) {
+      return NextResponse.json({ error: 'Sla deze losse factuur eerst als concept op. Gebruik bij uitreiking een officieel factuurnummer en het juiste facturatiekanaal.' }, { status: 409 });
+    }
   }
-  if (!items.length) return NextResponse.json({ error: 'Minstens één factuurlijn is verplicht.' }, { status: 400 });
+  const isGuestInvoice = !profile_id;
+  if (isGuestInvoice && !dossier_id && !guest_email && !guest_name && !guest_company) {
+    return NextResponse.json({ error: 'Klantgegevens zijn verplicht (naam, bedrijfsnaam of e-mail).' }, { status: 400 });
+  }
+  if (!Array.isArray(items) || !items.length || items.length > 200) {
+    return NextResponse.json({ error: 'Voeg één tot 200 factuurlijnen toe.' }, { status: 400 });
+  }
+  if (typeof vat_rate !== 'number' || !Number.isFinite(vat_rate) || vat_rate < 0 || vat_rate > 100 ||
+    items.some((line) => !line || typeof line.description !== 'string' || !line.description.trim() ||
+      typeof line.quantity !== 'number' || !Number.isFinite(line.quantity) || line.quantity <= 0 ||
+      typeof line.unit_price !== 'number' || !Number.isFinite(line.unit_price) ||
+      Math.abs(line.quantity * line.unit_price) > 1_000_000)) {
+    return NextResponse.json({ error: 'De btw of een factuurlijn is ongeldig.' }, { status: 400 });
+  }
 
   // ── Deduplication & dossier resolution ───────────────────────────────────
   let resolvedDossierId: string | null = dossier_id ?? null;
@@ -91,7 +109,7 @@ export async function POST(request: Request) {
   if (isGuestInvoice && !resolvedDossierId) {
     const admin = createAdminClient();
 
-    if (guest_email) {
+    if (standalone_guest !== true && guest_email) {
       const { data: existingGuestDossier } = await admin
         .from('client_dossiers')
         .select('id, profile_id')
@@ -104,7 +122,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!resolvedDossierId && guest_email) {
+    if (standalone_guest !== true && !resolvedDossierId && guest_email) {
       const { data: matchedProfile } = await admin
         .from('profiles')
         .select('id')
@@ -127,7 +145,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!resolvedDossierId && guest_vat_number) {
+    if (standalone_guest !== true && !resolvedDossierId && guest_vat_number) {
       const { data: vatProfile } = await admin
         .from('profiles')
         .select('id')
@@ -178,12 +196,13 @@ export async function POST(request: Request) {
   }
 
   // ── Compute totals ────────────────────────────────────────────────────────
-  const subtotal = items.reduce(
-    (s: number, i: { quantity: number; unit_price: number }) => s + i.quantity * i.unit_price,
+  const money = (amount: number) => Math.sign(amount) * Math.round((Math.abs(amount) + Number.EPSILON) * 100) / 100;
+  const subtotal = money(items.reduce(
+    (s: number, i: { quantity: number; unit_price: number }) => s + money(i.quantity * i.unit_price),
     0,
-  );
-  const vat_amount = Math.round(subtotal * vat_rate) / 100;
-  const total = subtotal + vat_amount;
+  ));
+  const vat_amount = money(subtotal * vat_rate / 100);
+  const total = money(subtotal + vat_amount);
 
   const effectiveIssueDate = issue_date ?? new Date().toISOString().slice(0, 10);
 
@@ -193,12 +212,15 @@ export async function POST(request: Request) {
     : null;
 
   // ── Generate unique invoice number ────────────────────────────────────────
-  let invoice_number = generateInvoiceNumber(type);
+  const makeReference = () => standalone_guest === true
+    ? `DRAFT-GUEST-${crypto.randomUUID().replaceAll('-', '').toUpperCase()}`
+    : generateInvoiceNumber(type);
+  let invoice_number = makeReference();
   for (let attempts = 0; attempts < 5; attempts++) {
     const { data: existing } = await supabase
       .from('invoices').select('id').eq('invoice_number', invoice_number).maybeSingle();
     if (!existing) break;
-    invoice_number = generateInvoiceNumber(type);
+    invoice_number = makeReference();
   }
 
   // ── Insert invoice ────────────────────────────────────────────────────────
@@ -249,7 +271,7 @@ export async function POST(request: Request) {
     notes:       i.notes?.trim() || null,
     quantity:    i.quantity,
     unit_price:  i.unit_price,
-    total:       Math.round(i.quantity * i.unit_price * 100) / 100,
+    total:       money(i.quantity * i.unit_price),
     package_id:  i.package_id ?? null,
   }));
 

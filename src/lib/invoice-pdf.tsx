@@ -1,5 +1,5 @@
 // Server-side only — do not import in client components.
-// Generates a Belgian-compliant invoice PDF using @react-pdf/renderer.
+// Generates an invoice PDF using @react-pdf/renderer.
 
 import React from 'react';
 import path from 'path';
@@ -41,6 +41,9 @@ const T = {
     creditNoteTitle: 'CREDITNOTA',
     creditNoteRef:   'Verwijst naar factuur:',
     clientLabel:     'KLANT',
+    sampleLabel:     'VOORBEELD • geen betalingsverzoek',
+    draftLabel:      'CONCEPT • geen betalingsverzoek',
+    creditTotal:     'TOTAAL CREDITNOTA',
     invoiceDetails:  'FACTUURGEGEVENS',
     issueDateLabel:  'Factuurdatum',
     dueDateLabel:    'Vervaldatum',
@@ -63,7 +66,7 @@ const T = {
     bic:             'BIC',
     communication:   'Mededeling',
     paymentNote: (days: number, dueDate: string | null) =>
-      `Gelieve te betalen binnen ${days} dagen${dueDate ? ` (voor ${dueDate})` : ' na factuurdatum'}. Bij laattijdige betaling is van rechtswege en zonder ingebrekestelling een intrest van 10% per jaar verschuldigd.`,
+      `Gelieve te betalen ${dueDate ? `uiterlijk op ${dueDate}` : `binnen ${days} dagen na factuurdatum`}. Bij laattijdige betaling is van rechtswege en zonder ingebrekestelling een intrest van 10% per jaar verschuldigd.`,
     notesLabel:      'OPMERKINGEN',
     termsLabel:      'Voorwaarden:',
     vatPrefix:       'BTW:',
@@ -82,6 +85,9 @@ const T = {
     creditNoteTitle: 'CREDIT NOTE',
     creditNoteRef:   'Refers to invoice:',
     clientLabel:     'CLIENT',
+    sampleLabel:     'SAMPLE • not a payment request',
+    draftLabel:      'DRAFT • not a payment request',
+    creditTotal:     'CREDIT NOTE TOTAL',
     invoiceDetails:  'INVOICE DETAILS',
     issueDateLabel:  'Issue date',
     dueDateLabel:    'Due date',
@@ -104,7 +110,7 @@ const T = {
     bic:             'BIC',
     communication:   'Reference',
     paymentNote: (days: number, dueDate: string | null) =>
-      `Please pay within ${days} days${dueDate ? ` (before ${dueDate})` : ' after invoice date'}. In case of late payment, interest of 10% per year is due by operation of law without prior notice.`,
+      `Please pay ${dueDate ? `by ${dueDate}` : `within ${days} days of the invoice date`}. In case of late payment, interest of 10% per year is due by operation of law without prior notice.`,
     notesLabel:      'NOTES',
     termsLabel:      'Terms & conditions:',
     vatPrefix:       'VAT:',
@@ -126,7 +132,7 @@ function fmtEur(n: number, locale: string) {
 }
 
 function fmtDate(iso: string, locale: string) {
-  return new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return new Date(iso).toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
 }
 
 function fmtIban(raw: string) {
@@ -276,7 +282,7 @@ const s = StyleSheet.create({
   },
   dateLabel: {
     fontSize:  8,
-    color:     LIGHT,
+    color:     MID,
     width:     90,
     fontWeight: 400,
   },
@@ -466,33 +472,32 @@ const s = StyleSheet.create({
     fontWeight: 400,
   },
 
+  sampleBanner: {
+    color:             DARK,
+    backgroundColor:   BLUE_LT,
+    fontSize:          11,
+    fontWeight:        700,
+    padding:           8,
+    marginBottom:      18,
+    textAlign:         'center',
+    borderRadius:      5,
+  },
+
   // ── Footer ──
   footer: {
     position:          'absolute',
-    bottom:            0,
-    left:              0,
-    right:             0,
-    paddingHorizontal: 44,
-    paddingVertical:   12,
+    bottom:            15,
+    left:              44,
+    right:             44,
+    height:            27,
     borderTop:         `1 solid ${BORDER}`,
     flexDirection:     'row',
     justifyContent:    'space-between',
     alignItems:        'center',
-    backgroundColor:   '#ffffff',
   },
   footerLeft: {
     fontSize:  7,
-    color:     LIGHT,
-    fontWeight: 400,
-  },
-  footerRight: {
-    flexDirection: 'row',
-    alignItems:    'center',
-    gap:           3,
-  },
-  footerRightText: {
-    fontSize:  7,
-    color:     LIGHT,
+    color:     MID,
     fontWeight: 400,
   },
   footerLink: {
@@ -507,8 +512,15 @@ const LOGO_PATH = path.join(process.cwd(), 'public', 'brand', 'icon_light_v2.png
 
 // ─── PDF Document ─────────────────────────────────────────────────────────────
 
-export function InvoicePDF({ invoice }: { invoice: Invoice }) {
-  const lang        = invoice.language ?? 'nl';
+export function InvoicePDF({
+  invoice, seller = COMPANY, linkedInvoiceNumber = null, sample = false,
+}: {
+  invoice: Invoice;
+  seller?: typeof COMPANY;
+  linkedInvoiceNumber?: string | null;
+  sample?: boolean;
+}) {
+  const lang        = invoice.language === 'en' ? 'en' : 'nl';
   const t           = T[lang];
   const locale      = t.dateLocale;
   const isCreditNote = invoice.type === 'credit_note';
@@ -521,6 +533,9 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
 
   const issueDate = invoice.issue_date ?? invoice.created_at;
   const dueDate   = invoice.due_date;
+  const showPayment = !sample && !isCreditNote && (invoice.status === 'sent' || invoice.status === 'overdue') && total > 0;
+  const documentTitle = isCreditNote ? t.creditNoteTitle : t.invoiceTitle;
+  const banner = sample ? t.sampleLabel : invoice.status === 'draft' ? t.draftLabel : null;
 
   const sc       = statusStyle(invoice.status);
   const isOverdue = invoice.status === 'overdue';
@@ -539,10 +554,10 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
 
   return (
     <Document
-      title={t.buildRef(invoice.invoice_number)}
-      author={COMPANY.name}
-      subject={t.docSubject}
-      creator={COMPANY.name}
+      title={banner ?? `${documentTitle} ${invoice.invoice_number}`}
+      author={seller.name}
+      subject={documentTitle}
+      creator={seller.name}
     >
       <Page size="A4" style={s.page}>
 
@@ -550,6 +565,7 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
         <View style={s.accentBar} />
 
         <View style={s.inner}>
+          {banner && <Text style={s.sampleBanner}>{banner}</Text>}
 
           {/* ── Header: logo/name LEFT — title/number/status RIGHT ── */}
           <View style={s.header} wrap={false}>
@@ -557,22 +573,25 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
               {/* eslint-disable-next-line jsx-a11y/alt-text */}
               <Image src={LOGO_PATH} style={s.logoImage} />
               <View>
-                <Text style={s.companyName}>{COMPANY.name}</Text>
+                <Text style={s.companyName}>{seller.name}</Text>
                 <Text style={s.companyTagline}>{t.tagline}</Text>
+                <Text style={[s.infoLine, { marginTop: 6 }]}>{seller.address}</Text>
+                <Text style={s.infoLine}>{seller.postal} {seller.city} · {seller.country}</Text>
+                <Text style={s.infoLine}>{t.vatPrefix} {seller.vat} · {t.kboPrefix} {seller.kbo}</Text>
               </View>
             </View>
 
             <View style={s.headerRight}>
-              <Text style={s.invoiceTitle}>{isCreditNote ? t.creditNoteTitle : t.invoiceTitle}</Text>
-              <Text style={s.invoiceNumber}>{invoice.invoice_number}</Text>
-              {isCreditNote && invoice.linked_invoice_id && (
+              <Text style={s.invoiceTitle}>{documentTitle}</Text>
+              {invoice.status !== 'draft' && <Text style={s.invoiceNumber}>{invoice.invoice_number}</Text>}
+              {isCreditNote && linkedInvoiceNumber && (
                 <Text style={{ fontSize: 7, color: '#92400e', marginTop: 3, fontWeight: 400 }}>
-                  {t.creditNoteRef} {(invoice as Invoice & { linked_invoice_number?: string }).linked_invoice_number ?? ''}
+                  {t.creditNoteRef} {linkedInvoiceNumber}
                 </Text>
               )}
-              <View style={[s.statusBadge, { backgroundColor: sc.bg }]}>
+              {!sample && <View style={[s.statusBadge, { backgroundColor: sc.bg }]}>
                 <Text style={[s.statusText, { color: sc.fg }]}>{statusLabel}</Text>
-              </View>
+              </View>}
             </View>
           </View>
 
@@ -588,18 +607,18 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
                 <Text style={s.dateLabel}>{t.issueDateLabel}</Text>
                 <Text style={s.dateValue}>{fmtDate(issueDate, locale)}</Text>
               </View>
-              <View style={s.dateRow}>
+              {!isCreditNote && <View style={s.dateRow}>
                 <Text style={s.dateLabel}>{t.dueDateLabel}</Text>
                 <Text style={isOverdue ? s.dateValueRed : s.dateValue}>
                   {dueDate
                     ? fmtDate(dueDate, locale)
-                    : `${COMPANY.payment_days} ${lang === 'en' ? 'days after invoice date' : 'dagen na factuurdatum'}`}
+                    : `${seller.payment_days} ${lang === 'en' ? 'days after invoice date' : 'dagen na factuurdatum'}`}
                 </Text>
-              </View>
-              <View style={s.dateRow}>
+              </View>}
+              {!isCreditNote && invoice.status !== 'draft' && <View style={s.dateRow}>
                 <Text style={s.dateLabel}>{t.referenceLabel}</Text>
                 <Text style={s.dateValue}>{ref}</Text>
-              </View>
+              </View>}
               {invoice.is_recurring && (
                 <View style={s.recurringBadge}>
                   <Text style={s.recurringText}>
@@ -625,7 +644,7 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
 
           {/* ── Items table ── */}
           <View style={s.table}>
-            <View style={s.tableHeader} wrap={false}>
+            <View style={s.tableHeader} wrap={false} minPresenceAhead={28}>
               <Text style={s.cellDescH}>{t.colDesc}</Text>
               <Text style={s.cellQtyH}>{t.colQty}</Text>
               <Text style={s.cellPriceH}>{t.colPrice}</Text>
@@ -657,27 +676,27 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
                 <Text style={s.totalValue}>{fmtEur(vatAmt, locale)}</Text>
               </View>
               <View style={s.totalGrand}>
-                <Text style={s.totalGrandLabel}>{t.totalDue}</Text>
+                <Text style={s.totalGrandLabel}>{sample ? (lang === 'en' ? 'TOTAL' : 'TOTAAL') : isCreditNote ? t.creditTotal : t.totalDue}</Text>
                 <Text style={s.totalGrandValue}>{fmtEur(total, locale)}</Text>
               </View>
             </View>
           </View>
 
           {/* ── Payment instructions ── */}
-          <View style={s.paymentBox} wrap={false}>
+          {showPayment && <View style={s.paymentBox} wrap={false}>
             <Text style={s.paymentTitle}>{t.paymentTitle}</Text>
             <View style={s.paymentGrid}>
               <View style={s.paymentItem}>
                 <Text style={s.paymentLabel}>{t.beneficiary}</Text>
-                <Text style={s.paymentValue}>{COMPANY.name} {COMPANY.legal_form}</Text>
+                <Text style={s.paymentValue}>{seller.name} {seller.legal_form}</Text>
               </View>
               <View style={s.paymentItem}>
                 <Text style={s.paymentLabel}>{t.iban}</Text>
-                <Text style={s.paymentValue}>{fmtIban(COMPANY.iban)}</Text>
+                <Text style={s.paymentValue}>{fmtIban(seller.iban)}</Text>
               </View>
               <View style={s.paymentItem}>
                 <Text style={s.paymentLabel}>{t.bic}</Text>
-                <Text style={s.paymentValue}>{COMPANY.bic}</Text>
+                <Text style={s.paymentValue}>{seller.bic}</Text>
               </View>
               <View style={s.paymentItem}>
                 <Text style={s.paymentLabel}>{t.communication}</Text>
@@ -686,15 +705,15 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
             </View>
             <Text style={s.paymentNote}>
               {t.paymentNote(
-                COMPANY.payment_days,
+                seller.payment_days,
                 dueDate ? fmtDate(dueDate, locale) : null,
               )}
             </Text>
-          </View>
+          </View>}
 
           {/* ── Notes ── */}
           {invoice.notes && (
-            <View style={s.notesBox} wrap={false}>
+            <View style={s.notesBox}>
               <Text style={s.notesLabel}>{t.notesLabel}</Text>
               <Text style={s.notesText}>{invoice.notes}</Text>
             </View>
@@ -705,12 +724,11 @@ export function InvoicePDF({ invoice }: { invoice: Invoice }) {
         {/* ── Footer (every page) — company details only here ── */}
         <View style={s.footer} fixed>
           <Text style={s.footerLeft}>
-            {`${COMPANY.name} · ${COMPANY.legal_form} · ${t.vatPrefix} ${COMPANY.vat} · ${t.kboPrefix} ${COMPANY.kbo} · ${COMPANY.email}`}
+            {`${seller.name} · ${seller.legal_form} · ${seller.email}`}
           </Text>
-          <View style={s.footerRight}>
-            <Text style={s.footerRightText}>{t.termsLabel} </Text>
-            <Link src={COMPANY.terms_url} style={s.footerLink}>{COMPANY.website}/algemene-voorwaarden</Link>
-          </View>
+          {sample
+            ? <Text style={s.footerLeft}>{invoice.invoice_number}</Text>
+            : <Link src={seller.terms_url} style={s.footerLink}>{t.termsLabel.replace(/:$/, '')}</Link>}
         </View>
 
       </Page>

@@ -147,7 +147,7 @@ Logo & branding are essential components of every successful business. A well-th
 
 By investing in strategy, design, and consistency, you create a brand that sticks with your target audience and distinguishes itself in a competitive market.`,
   author: 'Jonas',
-  publishedAt: '2026-07-20',
+  publishedAt: '2026-08-24',
   originalPublishedAt: '2026-03-27',
   updatedAt: '2026-10-16',
   category: 'Branding',

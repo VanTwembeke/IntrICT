@@ -155,7 +155,7 @@ We build websites that generate customers — not just websites that look good. 
 
 Want to know what your specific project costs? Get in touch for a no-obligation conversation. We analyse your needs, give you a ballpark price, and explain step by step what you get for your investment.`,
   author: 'Jonas',
-  publishedAt: '2026-08-31',
+  publishedAt: '2026-10-05',
   originalPublishedAt: '2026-04-21',
   updatedAt: '2026-10-16',
   category: 'Digital Strategy',

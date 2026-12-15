@@ -182,7 +182,7 @@ Whether it concerns automation, data analysis, or new digital products: the core
 
 Those who invest in AI today are building the foundations of tomorrow.`,
   author: 'Jonas',
-  publishedAt: '2026-08-03',
+  publishedAt: '2026-09-07',
   originalPublishedAt: '2026-03-27',
   updatedAt: '2026-10-16',
   category: 'Web Development',

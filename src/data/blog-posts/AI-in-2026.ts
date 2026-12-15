@@ -182,7 +182,7 @@ Of het nu gaat om automatisatie, data-analyse of nieuwe digitale producten: de k
 
 Wie vandaag investeert in AI, bouwt aan de fundamenten van morgen.`,
   author: 'Jonas',
-  publishedAt: '2026-08-03',
+  publishedAt: '2026-09-07',
   originalPublishedAt: '2026-03-27',
   updatedAt: '2026-10-16',
   category: 'Web Development',

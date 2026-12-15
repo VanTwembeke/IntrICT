@@ -308,11 +308,6 @@ const websiteJsonLd = {
     { "@id": `${SITE_URL}/#founder` },
     { "@id": `${SITE_URL}/#services` },
   ],
-  potentialAction: {
-    "@type": "SearchAction",
-    target: `${SITE_URL}/?q={search_term_string}`,
-    "query-input": "required name=search_term_string",
-  },
 };
 
 export default function RootLayout({

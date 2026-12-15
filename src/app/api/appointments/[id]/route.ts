@@ -1,6 +1,12 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { sendMail } from '@/lib/mailer';
+import { BOOKING_TIME_ZONE } from '@/lib/booking-time';
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char
+);
+
 
 export async function GET(
   _request: Request,
@@ -88,11 +94,41 @@ export async function PUT(
   if (ends_at                   !== undefined) update.ends_at              = ends_at;
   if (isAdmin) update.updated_at = new Date().toISOString();
 
+  const selectsConfirmation = isAdmin && body.status === 'confirmed';
+  let previousStatus: string | null = null;
+  if (selectsConfirmation) {
+    const { data: current, error: currentError } = await supabase.from('appointments').select('status').eq('id', id).single();
+    if (currentError || !current?.status) return NextResponse.json({ error: 'Afspraakstatus kon niet worden gecontroleerd.' }, { status: 503 });
+    previousStatus = current.status;
+  }
+
   let mutation = supabase.from('appointments').update(update).eq('id', id);
   // Repeat ownership/state conditions at write time, not just in the preflight.
   if (!isAdmin) mutation = mutation.eq('user_id', user.id).eq('status', 'pending');
+  if (previousStatus) mutation = mutation.eq('status', previousStatus);
   const { data, error } = await mutation.select('*, profile:profiles(full_name, email)').single();
   if (error || !data) return NextResponse.json({ error: 'Service unavailable' }, { status: 503 });
+
+  let guestConfirmation: 'sent' | 'failed' | undefined;
+  if (selectsConfirmation && previousStatus === 'pending' && data.guest_email && !data.user_id) {
+    const dateTime = new Date(data.starts_at).toLocaleString('nl-BE', {
+      timeZone: BOOKING_TIME_ZONE, dateStyle: 'full', timeStyle: 'short',
+    });
+    try {
+      await sendMail({
+        to: data.guest_email,
+        replyTo: 'info@intrict.com',
+        subject: 'IntrICT bevestigt je afspraak',
+        html: `<p>Hallo ${escapeHtml(data.guest_name ?? 'daar')},</p>
+<p>Je afspraak voor <strong>${escapeHtml(data.type_name)}</strong> is bevestigd voor <strong>${escapeHtml(dateTime)}</strong> (Belgische tijd).</p>
+<p>Heb je een vraag? Antwoord op deze e-mail of stuur ons een bericht via info@intrict.com.</p>`,
+      });
+      guestConfirmation = 'sent';
+    } catch (mailError) {
+      console.error('Appointment guest confirmation email failed', id, mailError instanceof Error ? mailError.name : 'Error');
+      guestConfirmation = 'failed';
+    }
+  }
 
   // Annuleringsmail naar klant wanneer admin annuleert met reden
   if (isAdmin && body.status === 'cancelled' && body.cancellation_reason) {
@@ -106,7 +142,7 @@ export async function PUT(
       const recipientEmail = appt.profile?.email ?? appt.guest_email;
       const recipientName  = appt.profile?.full_name ?? 'Klant';
       const dateLabel = new Date(appt.starts_at).toLocaleDateString('nl-BE', {
-        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+        timeZone: BOOKING_TIME_ZONE, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
       });
 
       if (recipientEmail) {
@@ -143,7 +179,7 @@ export async function PUT(
     }
   }
 
-  return NextResponse.json(data);
+  return NextResponse.json(guestConfirmation ? { ...data, guestConfirmation } : data);
 }
 
 export async function DELETE(

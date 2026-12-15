@@ -11,7 +11,7 @@ import type { Appointment } from '@/lib/types';
 interface Props {
   appointment: Appointment;
   isAdmin: boolean;
-  onUpdated: (a: Appointment) => void;
+  onUpdated: (a: Appointment, deliveryNotice?: string) => void;
   onDeleted: (id: string) => void;
   onClose: () => void;
 }
@@ -61,7 +61,10 @@ export default function AppointmentModal({ appointment, isAdmin, onUpdated, onDe
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? 'Fout bij opslaan.'); return; }
-      onUpdated(data as Appointment);
+      const notice = data.guestConfirmation === 'failed'
+        ? 'De afspraak is bevestigd, maar de e-mail kon niet worden verstuurd. Breng de gast zelf op de hoogte.'
+        : data.guestConfirmation === 'sent' ? 'De bevestigingsmail is verstuurd.' : undefined;
+      onUpdated(data as Appointment, notice);
     } catch {
       setError('Netwerkfout. Probeer opnieuw.');
     } finally {

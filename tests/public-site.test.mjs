@@ -116,9 +116,11 @@ for (const locale of ['nl', 'en']) {
   test(`${locale}: service cards offer a project conversation and localized reading`, () => {
     lang = locale;
     render(React.createElement(Services));
-    expect(screen.getAllByRole('link', { name: locale === 'nl' ? 'Bespreek je project' : 'Discuss your project' }).map(a => a.getAttribute('href'))).toEqual(['/contact', '/contact', '/contact']);
     const slugs = locale === 'nl' ? ['website-ontwikkeling', 'logo-en-branding', 'digitale-strategie'] : ['website-development', 'logo-and-branding', 'digital-strategy'];
-    for (const slug of slugs) expect(document.querySelector(`a[href="/blog/${slug}"]`)).not.toBeNull();
+    const expectedContacts = slugs.map(slug => locale === 'nl' ? `/contact?dienst=${slug}#contact-form` : '/contact');
+    expect(screen.getAllByRole('link', { name: locale === 'nl' ? 'Bespreek je project' : 'Discuss your project' }).map(a => a.getAttribute('href'))).toEqual(expectedContacts);
+    const section = locale === 'nl' ? 'oplossingen' : 'blog';
+    for (const slug of slugs) expect(document.querySelector(`a[href="/${section}/${slug}"]`)).not.toBeNull();
   });
   test(`${locale}: process is a numbered list with a direct next step`, () => {
     lang = locale;

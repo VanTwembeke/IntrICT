@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ChevronLeft, ChevronRight, Calendar, Plus, Link2,
-  Copy, Check, Settings, BarChart2, RefreshCw,
+  Copy, Check, Settings, BarChart2,
 } from 'lucide-react';
 import type { Appointment, AppointmentType, WorkingHour } from '@/lib/types';
 import BookingModal from './BookingModal';
@@ -158,6 +158,8 @@ export default function KalenderClient({
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
   const [anchor, setAnchor]             = useState<Date>(() => new Date());
   const [loading, setLoading]           = useState(false);
+  const [weekError, setWeekError]       = useState(false);
+  const weekRequest = useRef<AbortController | null>(null);
   const [copied, setCopied]             = useState(false);
   const [showSyncPanel, setShowSyncPanel] = useState(false);
 
@@ -169,14 +171,28 @@ export default function KalenderClient({
 
   // ── Data fetching ──────────────────────────────────────────────────────────
   const fetchWeek = useCallback(async (days: Date[]) => {
+    weekRequest.current?.abort();
+    const controller = new AbortController();
+    weekRequest.current = controller;
     setLoading(true);
+    setWeekError(false);
+    setAppointments([]);
+    setSelectedAppt(null);
+    setBookingSlot(null);
     try {
       const from = days[0].toISOString();
-      const to   = new Date(days[6].getTime() + 86399999).toISOString();
-      const res  = await fetch(`/api/appointments?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
-      if (res.ok) setAppointments(await res.json());
+      const nextMonday = new Date(days[0]);
+      nextMonday.setDate(nextMonday.getDate() + 7);
+      const to = new Date(nextMonday.getTime() - 1).toISOString();
+      const res = await fetch(`/api/appointments?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, { signal: controller.signal });
+      if (!res.ok) throw new Error('Appointments unavailable');
+      const data = await res.json();
+      if (!Array.isArray(data)) throw new Error('Invalid appointments response');
+      if (weekRequest.current === controller) setAppointments(data);
+    } catch {
+      if (!controller.signal.aborted && weekRequest.current === controller) setWeekError(true);
     } finally {
-      setLoading(false);
+      if (weekRequest.current === controller) setLoading(false);
     }
   }, []);
 
@@ -194,6 +210,7 @@ export default function KalenderClient({
 
   // ── Handlers ───────────────────────────────────────────────────────────────
   const handleSlotClick = (day: Date, hour: number) => {
+    if (loading || weekError) return;
     const time = `${hour.toString().padStart(2, '0')}:00`;
     setBookingSlot({ date: day, time });
   };
@@ -205,7 +222,9 @@ export default function KalenderClient({
     setBookingSlot(null);
   };
 
-  const handleApptUpdated = (updated: Appointment) => {
+  const [deliveryNotice, setDeliveryNotice] = useState<string | null>(null);
+  const handleApptUpdated = (updated: Appointment, notice?: string) => {
+    setDeliveryNotice(notice ?? null);
     if (updated.status === 'cancelled') {
       setAppointments((prev) => prev.filter((a) => a.id !== updated.id));
     } else {
@@ -290,6 +309,11 @@ export default function KalenderClient({
       </div>
 
       {/* ── Sync panel ── */}
+      {deliveryNotice && (
+        <p role="status" className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-blue-900">
+          {deliveryNotice}
+        </p>
+      )}
       <AnimatePresence>
         {showSyncPanel && (
           <motion.div
@@ -349,10 +373,10 @@ export default function KalenderClient({
 
       {/* ── Week navigation ── */}
       <div className="flex items-center gap-3 mb-4">
-        <button onClick={() => navigate(-1)} className="p-2 transition-all border rounded-xl border-slate-200 text-slate-500 hover:bg-slate-50">
+        <button type="button" aria-label="Vorige week" onClick={() => navigate(-1)} className="p-2 transition-all border rounded-xl border-slate-200 text-slate-500 hover:bg-slate-50">
           <ChevronLeft size={16} />
         </button>
-        <button onClick={() => navigate(1)}  className="p-2 transition-all border rounded-xl border-slate-200 text-slate-500 hover:bg-slate-50">
+        <button type="button" aria-label="Volgende week" onClick={() => navigate(1)}  className="p-2 transition-all border rounded-xl border-slate-200 text-slate-500 hover:bg-slate-50">
           <ChevronRight size={16} />
         </button>
         <span className="text-sm font-semibold text-slate-700 min-w-48">
@@ -361,8 +385,17 @@ export default function KalenderClient({
         <button onClick={goToToday} className="px-3 py-1.5 text-xs font-semibold text-slate-500 border border-slate-200 rounded-lg hover:bg-slate-50 transition-all">
           Vandaag
         </button>
-        {loading && <RefreshCw size={14} className="text-slate-400 animate-spin" />}
+        {loading && <span role="status" className="text-sm text-slate-500">Afspraken laden…</span>}
       </div>
+
+      {weekError && (
+        <div role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          De afspraken voor deze week konden niet worden geladen.
+          <button type="button" className="ml-3 font-semibold underline" onClick={() => void fetchWeek(weekDays)}>
+            Opnieuw proberen
+          </button>
+        </div>
+      )}
 
       {/* ── Status legend ── */}
       <div className="flex flex-wrap gap-3 mb-4">

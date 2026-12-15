@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { findServicePage } from '@/data/service-pages';
 import ContactClient from './ContactClient';
 
 const SITE_URL = 'https://www.intrict.com';
@@ -106,13 +107,13 @@ const faqJsonLd = {
   ],
 };
 
-export default async function ContactPage({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
-  const { mode } = await searchParams;
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ mode?: string | string[]; dienst?: string | string[] }> }) {
+  const { mode, dienst } = await searchParams;
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(contactPageJsonLd).replace(/</g, '\\u003c') }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c') }} />
-      <ContactClient initialBooking={mode === 'appointment'} />
+      <ContactClient initialBooking={mode === 'appointment'} initialService={findServicePage(dienst)?.slug} />
     </>
   );
 }

@@ -40,6 +40,10 @@ export async function PUT(request: Request, { params }: Params) {
   // Fetch current for activity log
   const { data: current } = await supabase.from('invoices').select('status, profile_id, dossier_id, invoice_number').eq('id', id).single();
 
+  if (/^DRAFT-(NOX|GUEST)-/.test(current?.invoice_number ?? '') && updates.status !== undefined && !['draft', 'cancelled'].includes(String(updates.status))) {
+    return NextResponse.json({ error: 'Dit concept heeft eerst een officieel factuurnummer nodig.' }, { status: 409 });
+  }
+
   const { data, error } = await supabase
     .from('invoices').update(updates).eq('id', id).select().single();
 

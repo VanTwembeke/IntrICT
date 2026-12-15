@@ -66,7 +66,17 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
   };
 
   const cfg = STATUS_CONFIG[invoice.status];
-  const nextStatuses = NEXT_STATUSES[invoice.status];
+  const isUnnumberedDraft = invoice.status === 'draft' && /^DRAFT-(NOX|GUEST)-/.test(invoice.invoice_number);
+  const nextStatuses = isUnnumberedDraft ? ['cancelled'] as const : NEXT_STATUSES[invoice.status];
+  const customer = invoice.profile_id ? invoice.profile : {
+    company: invoice.guest_company,
+    full_name: invoice.guest_name,
+    email: invoice.guest_email,
+    vat_number: invoice.guest_vat_number,
+    address: invoice.guest_address,
+    postal_code: invoice.guest_postal_code,
+    city: invoice.guest_city,
+  };
 
   const updateStatus = async (status: InvoiceStatus) => {
     setSaving(true);
@@ -140,7 +150,7 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
         </Link>
         <div className="flex-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold text-slate-900">{invoice.invoice_number}</h1>
+            <h1 className="text-2xl font-bold text-slate-900">{isUnnumberedDraft ? 'Factuurconcept' : invoice.invoice_number}</h1>
             {invoice.is_recurring && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold">
                 <RefreshCw size={11} />
@@ -149,8 +159,7 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
             )}
           </div>
           <p className="text-sm text-slate-500 mt-0.5">
-            {invoice.profile?.full_name ?? invoice.profile?.email ?? '—'}
-            {invoice.profile?.company ? ` · ${invoice.profile.company}` : ''}
+            {customer?.company || customer?.full_name || customer?.email || '—'}
           </p>
         </div>
 
@@ -205,7 +214,7 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
           </button>
         </div>
 
-        {invoice.type !== 'credit_note' && (
+        {invoice.type !== 'credit_note' && invoice.status !== 'draft' && (
           <Link
             href={`/dashboard/facturen/nieuw?type=credit_note&van=${invoice.id}`}
             className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl hover:bg-amber-100 transition-colors"
@@ -221,7 +230,7 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
           className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-white transition-colors bg-blue-600 rounded-xl hover:bg-blue-700 disabled:opacity-60"
         >
           <Download size={15} />
-          {downloading ? 'Genereren…' : 'Download PDF'}
+          {downloading ? 'Genereren…' : invoice.status === 'draft' ? 'Download concept-pdf' : 'Download PDF'}
         </button>
 
         <button
@@ -233,6 +242,12 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
           <Trash2 size={18} />
         </button>
       </div>
+
+      {isUnnumberedDraft && (
+        <p className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+          Dit concept heeft nog geen officieel factuurnummer en is niet bedoeld als betalingsverzoek.
+        </p>
+      )}
 
       {/* Credit note banner */}
       {invoice.type === 'credit_note' && (
@@ -305,30 +320,31 @@ export default function FactuurDetail({ invoice: initial }: { invoice: Invoice }
                   </span>
                 </div>
               )}
-              <div className="flex items-center gap-3">
-                <span className="text-xs text-slate-400 w-28">Mededeling</span>
-                <span className="text-sm font-semibold text-slate-700">Factuur {invoice.invoice_number}</span>
-              </div>
+              {invoice.status !== 'draft' && (
+                <div className="flex items-center gap-3">
+                  <span className="text-xs text-slate-400 w-28">Mededeling</span>
+                  <span className="text-sm font-semibold text-slate-700">Factuur {invoice.invoice_number}</span>
+                </div>
+              )}
             </div>
 
             {/* Client */}
             <div>
               <p className="mb-3 text-xs font-bold tracking-widest uppercase text-slate-400">Klant</p>
               <div className="text-sm text-slate-700 space-y-0.5">
-                {invoice.profile?.company && (
-                  <p className="font-bold text-slate-900">{invoice.profile.company}</p>
+                {customer?.company && <p className="font-bold text-slate-900">{customer.company}</p>}
+                {customer?.full_name && (
+                  <p className={customer.company ? '' : 'font-bold text-slate-900'}>{customer.full_name}</p>
                 )}
-                <p className={invoice.profile?.company ? '' : 'font-bold text-slate-900'}>
-                  {invoice.profile?.full_name}
-                </p>
-                <p className="text-xs text-slate-400">{invoice.profile?.email}</p>
-                {invoice.profile?.vat_number && (
-                  <p className="text-xs text-slate-400">BTW: {invoice.profile.vat_number}</p>
-                )}
-                {invoice.profile?.address && (
+                {customer?.email && <p className="text-xs text-slate-400">{customer.email}</p>}
+                {customer?.vat_number && <p className="text-xs text-slate-400">BTW: {customer.vat_number}</p>}
+                {(customer?.address || customer?.postal_code || customer?.city) && (
                   <p className="text-xs text-slate-400">
-                    {invoice.profile.address}, {invoice.profile.postal_code} {invoice.profile.city}
+                    {[customer.address, [customer.postal_code, customer.city].filter(Boolean).join(' ')].filter(Boolean).join(', ')}
                   </p>
+                )}
+                {!customer?.full_name && !customer?.company && !customer?.email && (
+                  <p className="text-xs text-slate-400">Geen klantgegevens.</p>
                 )}
               </div>
             </div>

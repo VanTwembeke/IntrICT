@@ -7,6 +7,7 @@ import {
   ArrowLeft, Plus, Trash2, RefreshCw, Send, FileText, Save,
   Users, UserPlus, ChevronDown, ChevronUp, Package,
 } from 'lucide-react';
+import { validateStandaloneInvoice } from '@/lib/standalone-invoice';
 import type { ClientDossier, Invoice } from '@/lib/types';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -144,11 +145,20 @@ export default function NieuweFactuurClient({
   const handleSave = async (action: SaveAction) => {
     setError('');
 
+    if (clientMode === 'new' && action !== 'draft') {
+      setError('Sla de losse factuur eerst als concept op.'); return;
+    }
     if (clientMode === 'existing' && !dossierId) {
       setError('Selecteer een bestaande klant.'); return;
     }
-    if (clientMode === 'new' && !guest.first_name.trim() && !guest.last_name.trim() && !guest.email.trim()) {
-      setError('Vul minstens de naam of het e-mailadres van de klant in.'); return;
+    if (clientMode === 'new') {
+      const validationError = validateStandaloneInvoice({
+        guest_name: `${guest.first_name} ${guest.last_name}`,
+        guest_company: guest.company,
+        guest_email: guest.email,
+        send_email: action === 'create_send',
+      });
+      if (validationError) { setError(validationError); return; }
     }
     if (items.every((it) => !it.description.trim())) {
       setError('Voeg minstens één regelpost toe.'); return;
@@ -187,6 +197,7 @@ export default function NieuweFactuurClient({
         payload.dossier_id = dossierId;
         payload.profile_id = selectedDossier?.profile_id ?? null;
       } else {
+        payload.standalone_guest  = true;
         payload.guest_name        = `${guest.first_name} ${guest.last_name}`.trim() || null;
         payload.guest_email       = guest.email.trim()       || null;
         payload.guest_company     = guest.company.trim()     || null;
@@ -294,7 +305,7 @@ export default function NieuweFactuurClient({
                   }`}
                 >
                   <UserPlus size={11} />
-                  Nieuwe klant
+                  Zonder portaalaccount
                 </button>
               </div>
             </div>
@@ -349,18 +360,18 @@ export default function NieuweFactuurClient({
                   <div className="flex items-start gap-2 p-3 text-xs text-blue-700 bg-blue-50 border border-blue-100 rounded-xl">
                     <UserPlus size={13} className="mt-0.5 shrink-0" />
                     <span>
-                      Het systeem controleert automatisch of deze klant al bestaat op basis van e-mail of BTW-nummer.
-                      Zo niet, wordt er automatisch een nieuw klantdossier aangemaakt.
+                      Vul een persoonsnaam of bedrijfsnaam in. De factuur komt in een intern dossier:
+                      er wordt geen account aangemaakt, geen bestaand account gekoppeld en geen uitnodiging verstuurd.
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 mb-1.5">Voornaam <span className="text-red-400">*</span></label>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1.5">Voornaam</label>
                       <input type="text" value={guest.first_name} onChange={(e) => setGuestField('first_name', e.target.value)} placeholder="Jan" className={inputClass} />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 mb-1.5">Naam <span className="text-red-400">*</span></label>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1.5">Achternaam</label>
                       <input type="text" value={guest.last_name} onChange={(e) => setGuestField('last_name', e.target.value)} placeholder="Janssen" className={inputClass} />
                     </div>
                     {([
@@ -672,6 +683,12 @@ export default function NieuweFactuurClient({
             </div>
 
             <div className="pt-1 space-y-2 border-t border-slate-100">
+              {clientMode === 'new' && (
+                <p className="rounded-xl bg-blue-50 px-3 py-2 text-sm text-blue-900">
+                  Sla deze losse factuur op als concept. Er wordt geen account aangemaakt of e-mail verstuurd.
+                </p>
+              )}
+              {clientMode === 'existing' && <>
               {/* Aanmaken & verzenden */}
               <button
                 onClick={() => handleSave('create_send')}
@@ -696,6 +713,7 @@ export default function NieuweFactuurClient({
                   : isCreditNote ? 'Creditnota aanmaken' : 'Aanmaken'}
               </button>
 
+              </>}
               {/* Concept */}
               <button
                 onClick={() => handleSave('draft')}
@@ -703,15 +721,17 @@ export default function NieuweFactuurClient({
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 text-slate-600 font-semibold rounded-xl hover:bg-slate-200 transition-colors text-sm disabled:opacity-50"
               >
                 <Save size={14} />
-                {saving === 'draft' ? 'Opslaan…' : 'Concept'}
+                {saving === 'draft' ? 'Opslaan…' : 'Concept opslaan'}
               </button>
             </div>
 
             {/* Legenda */}
             <div className="space-y-1 pt-1 text-xs text-slate-400">
               <p><span className="font-semibold text-slate-600">Concept</span> — opgeslagen, nog niet definitief</p>
+              {clientMode === 'existing' && <>
               <p><span className="font-semibold text-slate-600">{isCreditNote ? 'Creditnota aanmaken' : 'Aanmaken'}</span> — definitief, klant ontvangt geen e-mail</p>
               <p><span className="font-semibold text-slate-600">{isCreditNote ? 'Creditnota & verzenden' : 'Aanmaken & verzenden'}</span> — definitief + PDF per e-mail</p>
+              </>}
             </div>
           </div>
         </div>

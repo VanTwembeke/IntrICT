@@ -60,7 +60,7 @@ test('credit note retains negative line calculation, preselected dossier and dat
   const [issue, due] = view.container.querySelectorAll('input[type="date"]');
   fireEvent.change(issue, { target: { value: '2028-02-01' } });
   fireEvent.change(due, { target: { value: '2028-04-01' } });
-  await act(async () => fireEvent.click(view.getByRole('button', { name: 'Concept', exact: true })));
+  await act(async () => fireEvent.click(view.getByRole('button', { name: 'Concept opslaan', exact: true })));
   await waitFor(() => expect(request).toHaveBeenCalledOnce());
   expect(request.mock.calls[0][0]).toBe('/api/invoices');
   expect(JSON.parse(request.mock.calls[0][1].body)).toEqual({

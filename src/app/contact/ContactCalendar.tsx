@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import type { WorkingHour, AppointmentType } from '@/lib/types';
 
-import { brusselsToday, getBookingSlots } from '@/lib/booking-time';
+import { brusselsToday, getBookingSlots, isPublicBookingClosed } from '@/lib/booking-time';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -182,6 +182,7 @@ export default function InlineAppointmentPicker({ onChange, language }: Props) {
             if (!date) return <div key={i} />;
             const past       = date < today;
             const available  = !past && slotsForDay(date).length > 0;
+            const closed     = isPublicBookingClosed(date);
             const isSelected = selectedDate ? isSameDay(date, selectedDate) : false;
             const isToday    = isSameDay(date, today);
             return (
@@ -191,7 +192,7 @@ export default function InlineAppointmentPicker({ onChange, language }: Props) {
                 onClick={() => { if (!past && available) { setSelectedDate(date); setSelectedTime(null); } }}
                 disabled={past || !available}
                 aria-pressed={isSelected}
-                aria-label={date.toLocaleDateString(locale, { timeZone: 'UTC', dateStyle: 'full' })}
+                aria-label={date.toLocaleDateString(locale, { timeZone: 'UTC', dateStyle: 'full' }) + (closed ? (english ? ' · Closed' : ' · Gesloten') : '')}
                 className={`
                   aspect-square flex items-center justify-center rounded-lg text-xs font-semibold transition-all
                   ${isSelected ? 'bg-blue-600 text-white shadow-sm' : ''}

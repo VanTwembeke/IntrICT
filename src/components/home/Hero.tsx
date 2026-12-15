@@ -17,7 +17,7 @@ export default function Hero() {
           <h1 id="hero-heading" className="max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">{t.hero.title}</h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300 sm:text-xl">{t.hero.subtitle}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/contact" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-300">{t.hero.startProject}<ArrowRight aria-hidden="true" size={18} /></Link>
+            <Link href="/contact?mode=appointment" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-300">{en ? 'Book a free introduction' : 'Plan een gratis kennismaking'}<ArrowRight aria-hidden="true" size={18} /></Link>
             <a href="#services" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-600 px-6 py-3 font-semibold hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-300">{en ? 'Explore services' : 'Bekijk de diensten'}</a>
           </div>
           <p className="mt-4 text-sm text-slate-300">{en ? 'Start with a free introductory conversation. No account needed.' : 'Begin met een gratis kennismakingsgesprek. Geen account nodig.'}</p>

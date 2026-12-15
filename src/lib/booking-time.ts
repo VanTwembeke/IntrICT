@@ -27,6 +27,13 @@ export function brusselsSlotToInstant(date: Date, time: string): Date | null {
   return null;
 }
 
+// These exceptions apply only to public introductory calls.
+const CLOSED_PUBLIC_BOOKING_DAYS = new Set(['01-01', '12-25']);
+
+export function isPublicBookingClosed(date: Date): boolean {
+  return CLOSED_PUBLIC_BOOKING_DAYS.has(date.toISOString().slice(5, 10));
+}
+
 type BookingHours = {
   start_time: string; end_time: string;
   break_start?: string | null; break_end?: string | null; is_active: boolean;
@@ -38,7 +45,7 @@ const minutes = (clock: string) => {
 };
 
 export function getBookingSlots(date: Date, hours: BookingHours, duration: number, now = new Date()): string[] {
-  if (!hours.is_active || !Number.isFinite(duration) || duration <= 0) return [];
+  if (isPublicBookingClosed(date) || !hours.is_active || !Number.isFinite(duration) || duration <= 0) return [];
   const start = minutes(hours.start_time);
   const end = minutes(hours.end_time);
   const breakStart = hours.break_start ? minutes(hours.break_start) : null;

@@ -6,7 +6,7 @@ const SITE_URL = 'https://www.intrict.com';
 export const metadata: Metadata = {
   title: 'Contact — Vrijblijvend Gesprek Starten',
   description:
-    'Neem contact op met IntrICT voor een vrijblijvend gesprek over uw website, digitale strategie of ICT-project. Online afspraak plannen of direct een bericht sturen. Snel antwoord gegarandeerd.',
+    'Neem contact op met IntrICT voor een vrijblijvend gesprek over uw website, digitale strategie of ICT-project. Online afspraak plannen of direct een bericht sturen.',
   keywords: [
     'contact IntrICT',
     'web developer contacteren Gent',

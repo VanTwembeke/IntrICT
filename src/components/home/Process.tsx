@@ -22,7 +22,7 @@ export default function Process() {
             <p className="mt-3 leading-relaxed text-slate-600">{step.desc}</p>
           </li>)}
         </ol>
-        <Link href="/contact" className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">{en ? 'Arrange an introduction' : 'Plan een kennismaking'}<ArrowRight aria-hidden="true" size={18} /></Link>
+        <Link href="/contact?mode=appointment" className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-slate-900 px-6 py-3 font-semibold text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-700">{en ? 'Arrange an introduction' : 'Plan een kennismaking'}<ArrowRight aria-hidden="true" size={18} /></Link>
       </div>
     </section>
   );

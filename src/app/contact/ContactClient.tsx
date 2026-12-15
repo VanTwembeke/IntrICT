@@ -20,7 +20,7 @@ export default function Contact({ initialBooking = false }: { initialBooking?: b
   const { t, lang } = useLanguage();
   const [state, formAction, pending] = useActionState(sendContactForm, initialState);
   const [openFaq, setOpenFaq]        = useState<number | null>(null);
-  const [availability, setAvailability] = useState('Ma – Vr, 9:00 – 18:00');
+  const [availability, setAvailability] = useState('');
   const [isApptMode, setIsApptMode] = useState(initialBooking);
 
   // Form state
@@ -41,8 +41,8 @@ export default function Contact({ initialBooking = false }: { initialBooking?: b
       .then((r) => r.json())
       .then((hours: { day_of_week: number; start_time: string; end_time: string; is_active: boolean }[]) => {
         const active = hours.filter((h) => h.is_active);
-        if (active.length === 0) { setAvailability('Op afspraak'); return; }
-        const dayAbbr = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+        if (active.length === 0) { setAvailability(''); return; }
+        const dayAbbr = lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
         const groups: string[] = [];
         let i = 0;
         while (i < active.length) {
@@ -61,14 +61,19 @@ export default function Contact({ initialBooking = false }: { initialBooking?: b
         const caps = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
         setAvailability(caps(groups.join(', ') + timeStr));
       })
-      .catch(() => {});
-  }, []);
+      .catch(() => setAvailability(''));
+  }, [lang]);
 
   useEffect(() => {
     const lenis = new Lenis();
-    const raf = (time: number) => { lenis.raf(time); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-    return () => lenis.destroy();
+    let frame = requestAnimationFrame(function tick(time) {
+      lenis.raf(time);
+      frame = requestAnimationFrame(tick);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      lenis.destroy();
+    };
   }, []);
 
   const handleAppointmentSubmit = async () => {
@@ -111,7 +116,7 @@ export default function Contact({ initialBooking = false }: { initialBooking?: b
     { icon: '📧', title: t.contactPage.info[0].title, value: 'info@intrict.com',  href: 'mailto:info@intrict.com' },
     { icon: '📱', title: t.contactPage.info[1].title, value: CONTACT_PHONE.text, href: CONTACT_PHONE.href },
     { icon: '📍', title: t.contactPage.info[2].title, value: t.contactPage.locationValue, href: '#' },
-    { icon: '🕐', title: t.contactPage.info[3].title, value: availability, href: '#' },
+    { icon: '🕐', title: t.contactPage.info[3].title, value: availability || (lang === 'en' ? 'By appointment' : 'Op afspraak'), href: '#' },
   ];
 
   const onderwerpOpties = t.contactPage.onderwerpOpties;

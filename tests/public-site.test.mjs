@@ -107,11 +107,10 @@ for (const locale of ['nl', 'en']) {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(locale === 'nl' ? 'Een heldere website. Een herkenbaar merk.' : 'A clear website. A recognizable brand.');
     expect(screen.getByText(locale === 'nl' ? /zelfstandigen en KMO/ : /independent professionals and small businesses/).textContent).toMatch(locale === 'nl' ? /contact opnemen/ : /get in touch/);
   });
-  test(`${locale}: hero sends visitors directly to contact and previews services`, () => {
+  test(`${locale}: hero opens the booking calendar directly and previews services`, () => {
     lang = locale;
-    const t = locale === 'nl' ? nl : en;
     render(React.createElement(Hero));
-    expect(screen.getByRole('link', { name: t.hero.startProject }).getAttribute('href')).toBe('/contact');
+    expect(screen.getByRole('link', { name: locale === 'nl' ? 'Plan een gratis kennismaking' : 'Book a free introduction' }).getAttribute('href')).toBe('/contact?mode=appointment');
     expect(screen.getByRole('link', { name: locale === 'nl' ? 'Bekijk de diensten' : 'Explore services' }).getAttribute('href')).toBe('#services');
   });
   test(`${locale}: service cards offer a project conversation and localized reading`, () => {
@@ -126,7 +125,7 @@ for (const locale of ['nl', 'en']) {
     render(React.createElement(Process));
     expect(screen.getByRole('list').tagName).toBe('OL');
     expect(screen.getAllByRole('listitem')).toHaveLength(3);
-    expect(screen.getByRole('link', { name: locale === 'nl' ? 'Plan een kennismaking' : 'Arrange an introduction' }).getAttribute('href')).toBe('/contact');
+    expect(screen.getByRole('link', { name: locale === 'nl' ? 'Plan een kennismaking' : 'Arrange an introduction' }).getAttribute('href')).toBe('/contact?mode=appointment');
   });
   test(`${locale}: contact includes native expandable FAQs without price promises`, () => {
     lang = locale;

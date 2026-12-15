@@ -86,7 +86,7 @@ export const voorwaardenT = {
       diensten: {
         title: 'Diensten',
         intro: 'IntrICT biedt drie soorten dienstverlening aan:',
-        sub1: { title: 'Retainer-overeenkomsten (maandelijks terugkerend)', p: 'De opdrachtgever reserveert een vast aantal uren per maand (Basic: 8 u, Standard: 16 u, Premium: 32 u) aan een vaste maandelijkse vergoeding. Niet-gebruikte uren vervallen aan het einde van de kalendermaand en worden niet overgedragen of terugbetaald. Extra uren worden gefactureerd aan het tarief verbonden aan het gekozen pakket.' },
+        sub1: { title: 'Retainer-overeenkomsten (maandelijks terugkerend)', p: 'De opdrachtgever reserveert het aantal uren per maand dat in het schriftelijk overeengekomen pakket staat, aan de afgesproken maandelijkse vergoeding. Niet-gebruikte uren vervallen aan het einde van de kalendermaand en worden niet overgedragen of terugbetaald. Meerwerk wordt alleen na voorafgaand akkoord gefactureerd, aan het overeengekomen tarief.' },
         sub2: { title: 'Projectopdrachten (eenmalig)', p: 'Eenmalige opdrachten voor website- of softwareontwikkeling, digitale transformatie, trainingen en workshops of ICT-advies. De prijs, scope en doorlooptijd worden vastgelegd in een afzonderlijke offerte en projectovereenkomst.' },
         sub3: { title: 'Losse dienstprestaties (ad hoc)', p: 'Niet-gecontracteerde, incidentele interventies worden gefactureerd aan het standaard uurtarief van €100,00 excl. BTW. Losse prestaties vereisen geen afzonderlijk contract, maar worden bevestigd per e-mail alvorens aangevat te worden.' },
         p2: 'IntrICT is gerechtigd om, mits kennisgeving, een beroep te doen op derden (onderaannemers) voor de uitvoering van gespecialiseerde taken, mits inachtneming van dezelfde vertrouwelijkheids- en kwaliteitsnormen.',
@@ -266,7 +266,7 @@ export const voorwaardenT = {
       diensten: {
         title: 'Services',
         intro: 'IntrICT offers three types of services:',
-        sub1: { title: 'Retainer agreements (monthly recurring)', p: 'The client reserves a fixed number of hours per month (Basic: 8 hrs, Standard: 16 hrs, Premium: 32 hrs) at a fixed monthly fee. Unused hours expire at the end of the calendar month and are not carried over or refunded. Extra hours are invoiced at the rate associated with the chosen package.' },
+        sub1: { title: 'Retainer agreements (monthly recurring)', p: 'The monthly fee and the number of included hours are set out in the package agreed in writing. Unused hours expire at the end of the calendar month and are not carried over or refunded. Additional work is charged at the agreed rate and only with prior approval.' },
         sub2: { title: 'Project assignments (one-off)', p: 'One-off assignments for website or software development, digital transformation, training and workshops or ICT consulting. Price, scope and timeline are set out in a separate quote and project agreement.' },
         sub3: { title: 'Ad hoc services', p: 'Non-contracted, incidental interventions are invoiced at the standard hourly rate of €100.00 excl. VAT. Ad hoc services require no separate contract but are confirmed by email before commencement.' },
         p2: 'IntrICT is entitled, with notice, to engage third parties (subcontractors) for specialist tasks, subject to the same confidentiality and quality standards.',

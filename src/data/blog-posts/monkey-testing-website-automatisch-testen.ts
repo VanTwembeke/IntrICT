@@ -116,7 +116,7 @@ Vijf stappen, alle gratis, en je website is al een stuk robuuster dan 92% van wa
 
 Bij elke website die ik lanceer doorloopt de code een vaste reeks geautomatiseerde checks: Lighthouse voor performance en SEO, axe voor toegankelijkheid, en een Playwright-script dat de kritieke paden controleert — contactformulier, navigatie, mobiele weergave.
 
-Voor klanten die doorlopende bewaking willen is er monitoring na lancering, zodat je niet pas van een bug hoort als een klant mailt. Dat valt onder de Standard- en Premium-formules (vanaf €199/maand). De eenmalige Website Lancering (€749 eenmalig) omvat altijd een volledige Lighthouse-analyse en toegankelijkheidscheck als onderdeel van de oplevering.
+Wil je na lancering ook monitoring of een aparte toegankelijkheidsaudit? Bespreek dan de gewenste controles, opvolging en prijs vooraf. De actuele onderhoudspakketten staan in het [prijsoverzicht](/#pricing).
 
 Als je wil weten hoe je huidige website scoort, kan ik een snelle audit doen voordat je beslist of en hoe je verder wil.
 

@@ -8,7 +8,7 @@ import { InvoicePDF } from '../src/lib/invoice-pdf';
 const seller = {
   name: 'IntrICT', legal_form: 'Fictieve onderneming',
   address: 'Voorbeeldstraat 1', postal: '9000', city: 'Gent', country: 'België',
-  vat: 'BE 0000.000.000', kbo: '0000.000.000', iban: '', bic: '',
+  vat: 'BE 0000.000.000', kbo: '0000.000.000', iban: 'BE00000000000000', bic: 'DEMOXXXX',
   email: 'voorbeeld@example.test', phone: '', website: 'https://example.test',
   terms_url: 'https://example.test', payment_days: 30,
 };
@@ -51,4 +51,18 @@ test('renders a long fixture across pages', async () => {
   const items = Array.from({ length: 60 }, (_, i) => ({ ...line, id: `line-${i}`, description: `Test-item ${i + 1}` }));
   const buffer = await render({ ...fixture, items }, { sample: true });
   if (process.env.INVOICE_LONG_OUT) await writeFile(process.env.INVOICE_LONG_OUT, buffer);
+});
+
+test('renders optional concept and issued proofs using only invented recipient, seller and bank details', async () => {
+  const proofs = [
+    [process.env.INVOICE_DRAFT_OUT, { ...fixture, status: 'draft' }],
+    [process.env.INVOICE_ISSUED_OUT, { ...fixture,
+      invoice_number: 'VOORBEELD-2026-001',
+      notes: 'Fictieve ontwerpweergave. Dit document is geen echte factuur of betalingsverzoek. Niet betalen.',
+    }],
+  ];
+  for (const [file, invoice] of proofs) {
+    const buffer = await render(invoice);
+    if (file) await writeFile(file, buffer);
+  }
 });

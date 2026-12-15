@@ -1,5 +1,6 @@
 export const runtime = 'nodejs';
 
+import { validateStandaloneInvoice } from '@/lib/standalone-invoice';
 import { NextResponse } from 'next/server';
 import { nextRecurringDate } from '@/lib/invoice-recurrence';
 import React from 'react';
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
 
   const body = await request.json();
   const {
+    standalone_guest = false,
     profile_id,
     dossier_id,
     guest_name,
@@ -78,9 +80,13 @@ export async function POST(request: Request) {
     linked_invoice_id = null,
   } = body;
 
+  if (standalone_guest === true) {
+    const validationError = validateStandaloneInvoice(body);
+    if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
+  }
   const isGuestInvoice = !profile_id;
-  if (isGuestInvoice && !dossier_id && !guest_email && !guest_name) {
-    return NextResponse.json({ error: 'Klantgegevens zijn verplicht (naam of e-mail).' }, { status: 400 });
+  if (isGuestInvoice && !dossier_id && !guest_email && !guest_name && !guest_company) {
+    return NextResponse.json({ error: 'Klantgegevens zijn verplicht (naam, bedrijfsnaam of e-mail).' }, { status: 400 });
   }
   if (!items.length) return NextResponse.json({ error: 'Minstens één factuurlijn is verplicht.' }, { status: 400 });
 
@@ -91,7 +97,7 @@ export async function POST(request: Request) {
   if (isGuestInvoice && !resolvedDossierId) {
     const admin = createAdminClient();
 
-    if (guest_email) {
+    if (standalone_guest !== true && guest_email) {
       const { data: existingGuestDossier } = await admin
         .from('client_dossiers')
         .select('id, profile_id')
@@ -104,7 +110,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!resolvedDossierId && guest_email) {
+    if (standalone_guest !== true && !resolvedDossierId && guest_email) {
       const { data: matchedProfile } = await admin
         .from('profiles')
         .select('id')
@@ -127,7 +133,7 @@ export async function POST(request: Request) {
       }
     }
 
-    if (!resolvedDossierId && guest_vat_number) {
+    if (standalone_guest !== true && !resolvedDossierId && guest_vat_number) {
       const { data: vatProfile } = await admin
         .from('profiles')
         .select('id')

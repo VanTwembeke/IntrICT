@@ -7,6 +7,7 @@ import {
   ArrowLeft, Plus, Trash2, RefreshCw, Send, FileText, Save,
   Users, UserPlus, ChevronDown, ChevronUp, Package,
 } from 'lucide-react';
+import { validateStandaloneInvoice } from '@/lib/standalone-invoice';
 import type { ClientDossier, Invoice } from '@/lib/types';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -147,8 +148,14 @@ export default function NieuweFactuurClient({
     if (clientMode === 'existing' && !dossierId) {
       setError('Selecteer een bestaande klant.'); return;
     }
-    if (clientMode === 'new' && !guest.first_name.trim() && !guest.last_name.trim() && !guest.email.trim()) {
-      setError('Vul minstens de naam of het e-mailadres van de klant in.'); return;
+    if (clientMode === 'new') {
+      const validationError = validateStandaloneInvoice({
+        guest_name: `${guest.first_name} ${guest.last_name}`,
+        guest_company: guest.company,
+        guest_email: guest.email,
+        send_email: action === 'create_send',
+      });
+      if (validationError) { setError(validationError); return; }
     }
     if (items.every((it) => !it.description.trim())) {
       setError('Voeg minstens één regelpost toe.'); return;
@@ -187,6 +194,7 @@ export default function NieuweFactuurClient({
         payload.dossier_id = dossierId;
         payload.profile_id = selectedDossier?.profile_id ?? null;
       } else {
+        payload.standalone_guest  = true;
         payload.guest_name        = `${guest.first_name} ${guest.last_name}`.trim() || null;
         payload.guest_email       = guest.email.trim()       || null;
         payload.guest_company     = guest.company.trim()     || null;
@@ -294,7 +302,7 @@ export default function NieuweFactuurClient({
                   }`}
                 >
                   <UserPlus size={11} />
-                  Nieuwe klant
+                  Zonder portaalaccount
                 </button>
               </div>
             </div>
@@ -349,18 +357,18 @@ export default function NieuweFactuurClient({
                   <div className="flex items-start gap-2 p-3 text-xs text-blue-700 bg-blue-50 border border-blue-100 rounded-xl">
                     <UserPlus size={13} className="mt-0.5 shrink-0" />
                     <span>
-                      Het systeem controleert automatisch of deze klant al bestaat op basis van e-mail of BTW-nummer.
-                      Zo niet, wordt er automatisch een nieuw klantdossier aangemaakt.
+                      Vul een persoonsnaam of bedrijfsnaam in. De factuur komt in een intern dossier:
+                      er wordt geen account aangemaakt, geen bestaand account gekoppeld en geen uitnodiging verstuurd.
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 mb-1.5">Voornaam <span className="text-red-400">*</span></label>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1.5">Voornaam</label>
                       <input type="text" value={guest.first_name} onChange={(e) => setGuestField('first_name', e.target.value)} placeholder="Jan" className={inputClass} />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-500 mb-1.5">Naam <span className="text-red-400">*</span></label>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1.5">Achternaam</label>
                       <input type="text" value={guest.last_name} onChange={(e) => setGuestField('last_name', e.target.value)} placeholder="Janssen" className={inputClass} />
                     </div>
                     {([

@@ -481,7 +481,7 @@ export default async function DashboardPage() {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-emerald-50 rounded-xl"><TrendingUp size={18} className="text-emerald-600" /></div>
-              <h3 className="font-bold text-slate-900">Omzet overzicht</h3>
+              <h3 className="font-bold text-slate-900">Waarde van pakketaanvragen</h3>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-emerald-50 rounded-xl p-4">
@@ -498,7 +498,7 @@ export default async function DashboardPage() {
               </div>
             </div>
             <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-              <span className="text-sm text-slate-500">Totaal pipeline</span>
+              <span className="text-sm text-slate-500">Totaal geaccepteerd en in behandeling</span>
               <span className="text-sm font-bold text-slate-800">
                 €{(revenueAccepted + revenuePending).toLocaleString('nl-BE')}
               </span>

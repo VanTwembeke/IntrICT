@@ -116,7 +116,7 @@ Five steps, all free, and your website is already more robust than 92% of what i
 
 Every website I launch goes through a fixed set of automated checks: Lighthouse for performance and SEO, axe for accessibility, and a Playwright script that validates the critical paths — contact form, navigation, mobile view.
 
-For clients who want ongoing monitoring after launch, there is continuous checking so you do not find out about a bug when a customer emails. That is included in the Standard and Premium plans (from €199/month). The one-time Website Launch (€749 one-off) always includes a full Lighthouse analysis and accessibility check as part of the handover.
+If you need post-launch monitoring or a separate accessibility audit, agree on the checks, follow-up and price in advance. See the [pricing overview](/#pricing) for the current maintenance plans.
 
 If you want to know how your current website scores, I can run a quick audit before you decide whether and how to proceed.
 

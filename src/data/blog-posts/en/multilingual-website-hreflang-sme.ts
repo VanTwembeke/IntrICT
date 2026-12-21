@@ -1,0 +1,22 @@
+import type { BlogPost } from '@/lib/blog-api';
+
+export const blogPost: BlogPost = {
+  "id": "20-en",
+  "title": "How to make a multilingual website work for Google and your customers",
+  "excerpt": "A five-step check for language switchers, hreflang, canonical URLs and indexing.",
+  "content": "# How to make a multilingual website work for Google and your customers\n\nSay your Belgian business has a Dutch service page and an English equivalent. An English search brings up the Dutch page. Or a visitor chooses English and ends up on the homepage instead of the service they were reading. You can address both problems without rebuilding the site.\n\nThis evergreen guide gives you a short check to run before a launch or after a redesign. Start with one pair of pages that matters to your business, such as a service you want people to enquire about.\n\n## Give each language its own URL\n\nUse separate addresses, such as `/diensten/website-ontwikkeling` and `/en/services/web-development`. Each should open directly and show the intended language. Don't rely on a cookie to swap the text at one address, and don't force a redirect based on IP address or browser language. Let people choose and keep both pages reachable.\n\nTranslate the parts people need to complete their task: the service description, the navigation, the buttons and the confirmation after an enquiry. An English menu surrounding Dutch copy isn't an English service page.\n\n## Tell search engines which pages belong together\n\nThe `hreflang` annotation tells Google which URLs are language variants. If you use HTML tags, both pages should list themselves and each other using full URLs. Don't identify the English service page as the translation of the Dutch homepage. Keep the visible language switcher, too: it should take visitors to the equivalent service in the other language.\n\nA canonical tag does a different job. It signals the preferred address when multiple URLs show the same or very similar content. For a genuinely translated English page, the usual choice is its own English URL, not the Dutch one. Otherwise, you can send contradictory signals. Neither tag guarantees that Google will index the page.\n\n## Check one service and one article\n\n1. Open both URLs directly in a private window. Make sure each serves the intended language without forcing a redirect.\n2. Switch languages on the service page and on the article. The switch should take you to the same content in the other language.\n3. Ask your developer to check the source of both pages. Does each declare the right canonical and list itself and its counterpart as language variants?\n4. Look for both addresses in the sitemap. In Google Search Console, inspect each URL's index status and, when available, the canonical Google selected.\n5. After a meaningful fix, you can request indexing for the most important URLs. Repeated requests won't speed things up, and indexing isn't guaranteed.\n\n### What if a page has no translation yet?\n\nDon't point to an unrelated page as if it were the translation. A clearly labelled link to the other language's services is fine. Publish the equivalent page once visitors can find the information they need and take the intended next step.\n\nThat quick check can give you a better brief than simply asking for more pages. [Talk to IntrICT about your multilingual website](/contact), starting with your most important service and the languages in which you actually support customers.\n\n## Sources\n\n- [Google Search Central: multilingual and multi-regional sites](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)\n- [Google Search Central: localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions)\n- [Google Search Central: canonical URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)\n- [Google Search Central: requesting a recrawl](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl)\n",
+  "author": "Jonas",
+  "publishedAt": "2026-12-21",
+  "updatedAt": "2026-12-21",
+  "category": "Web Development",
+  "tags": [
+    "SEO",
+    "Web Development",
+    "International SEO"
+  ],
+  "image": "/images/blog/multilingual-language-routing.webp",
+  "slug": "multilingual-website-hreflang-sme",
+  "readTime": 4,
+  "lang": "en",
+  "translationSlug": "meertalige-website-hreflang-kmo"
+};

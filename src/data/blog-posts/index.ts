@@ -24,6 +24,8 @@ import { blogPost as post19 } from './toetsenbordfocus-kmo-website';
 
 import { blogPost as post20 } from './meertalige-website-hreflang-kmo';
 
+import { blogPost as post21 } from './website-backup-herstellen-kmo';
+
 export const blogPosts = [
   post1,
   post2,
@@ -45,6 +47,7 @@ export const blogPosts = [
   post18,
   post19,
   post20,
+  post21,
 ];
 
 // Export individual posts for easier access

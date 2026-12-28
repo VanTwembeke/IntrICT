@@ -60,6 +60,8 @@ import { blogPost as post19En } from './keyboard-focus-sme-website';
 
 import { blogPost as post20En } from './multilingual-website-hreflang-sme';
 
+import { blogPost as post21En } from './website-backup-restore-sme';
+
 export const blogPostsEn: BlogPost[] = [
   post1En,
   post2En,
@@ -81,4 +83,5 @@ export const blogPostsEn: BlogPost[] = [
   post18En,
   post19En,
   post20En,
+  post21En,
 ];
